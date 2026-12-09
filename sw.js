@@ -1,5 +1,5 @@
 // Service Worker untuk PWA Selinggonet
-const CACHE_NAME = 'selinggonet-v1.5.4';
+const CACHE_NAME = 'selinggonet-v1.7.9';
 const urlsToCache = [
   '/',
   '/app-settings.html',
@@ -24,6 +24,11 @@ const urlsToCache = [
   '/style.css',
   '/assets/css/main.css',
   '/assets/css/fonts.css',
+  '/assets/stisla/css/style.css',
+  '/assets/stisla/css/admin-overrides.css',
+  '/assets/stisla/js/app-shell.js',
+  '/assets/stisla/js/theme.js',
+  '/assets/stisla/js/admin-shell-init.js',
   '/assets/fonts/Manrope-Regular.ttf',
   '/assets/fonts/Manrope-Medium.ttf',
   '/assets/fonts/Manrope-SemiBold.ttf',
@@ -61,11 +66,9 @@ const urlsToCache = [
   '/pelanggan_riwayat_lunas.js',
   '/pelanggan_info.js',
   '/profile.js',
-  '/assets/selinggonet.png',
   '/assets/qris.jpeg',
   '/assets/logo_192x192.png',
   '/assets/logo_512x512.png',
-  '/assets/no_data.png',
   '/assets/sn-blue.png',
   '/manifest.json',
   'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css'
@@ -122,7 +125,31 @@ self.addEventListener('fetch', (event) => {
     return; // Stop further processing
   }
 
-  // Cache-first for all other assets (like HTML, CSS, JS, images)
+  const requestUrl = new URL(event.request.url);
+  const isSameOrigin = requestUrl.origin === self.location.origin;
+  const isAppShellAsset =
+    event.request.mode === 'navigate' ||
+    (isSameOrigin && /\.(html|css|js)$/i.test(requestUrl.pathname));
+
+  // Network-first for HTML/CSS/JS so UI updates appear immediately, with offline cache fallback
+  if (isAppShellAsset && event.request.method === 'GET') {
+    event.respondWith(
+      fetch(event.request)
+        .then((networkResponse) => {
+          if (networkResponse && networkResponse.status === 200 && networkResponse.type === 'basic') {
+            const responseToCache = networkResponse.clone();
+            caches.open(CACHE_NAME).then((cache) => {
+              cache.put(event.request, responseToCache);
+            });
+          }
+          return networkResponse;
+        })
+        .catch(() => caches.match(event.request))
+    );
+    return;
+  }
+
+  // Cache-first for static media & fonts (images, fonts, icons)
   event.respondWith(
     caches.match(event.request).then((cachedResponse) => {
       if (cachedResponse) {

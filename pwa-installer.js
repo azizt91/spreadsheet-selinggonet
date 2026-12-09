@@ -86,8 +86,8 @@ class PWAInstaller {
         installContainer.id = 'pwa-install-container';
         installContainer.style.cssText = `
             position: fixed;
-            bottom: 90px;
-            right: 20px;
+            bottom: 24px;
+            right: 24px;
             z-index: 1000;
             display: none;
         `;
@@ -95,31 +95,40 @@ class PWAInstaller {
         // Create install button
         const installButton = document.createElement('button');
         installButton.id = 'pwa-install-btn';
-        installButton.innerHTML = '<i class="fas fa-download"></i> Install App';
-        installButton.style.cssText = `
-            background-color: #6a5acd;
-            color: white;
-            border: none;
-            padding: 12px 20px;
-            border-radius: 25px;
-            font-weight: 500;
-            cursor: pointer;
-            box-shadow: 0 4px 15px rgba(106, 90, 205, 0.3);
-            transition: all 0.3s ease;
-            display: flex;
-            align-items: center;
-            gap: 8px;
+        installButton.type = 'button';
+        installButton.innerHTML = `
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v1a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3v-1" />
+            </svg>
+            <span>Install App</span>
         `;
 
-        installButton.addEventListener('mouseover', () => {
-            installButton.style.transform = 'translateY(-2px)';
-            installButton.style.boxShadow = '0 6px 20px rgba(106, 90, 205, 0.4)';
-        });
-
-        installButton.addEventListener('mouseout', () => {
-            installButton.style.transform = 'translateY(0)';
-            installButton.style.boxShadow = '0 4px 15px rgba(106, 90, 205, 0.3)';
-        });
+        const isStisla = !!document.querySelector('link[href*="assets/stisla/"]');
+        if (isStisla) {
+            installButton.className = 'button button--primary';
+        } else {
+            installButton.style.cssText = `
+                background-color: #2274e2;
+                color: #ffffff;
+                border: none;
+                padding: 10px 18px;
+                border-radius: 9999px;
+                font-size: 0.875rem;
+                font-weight: 500;
+                cursor: pointer;
+                box-shadow: 0 8px 20px rgba(34, 116, 226, 0.35);
+                transition: transform 0.2s ease, box-shadow 0.2s ease;
+                display: inline-flex;
+                align-items: center;
+                gap: 8px;
+            `;
+            installButton.addEventListener('mouseover', () => {
+                installButton.style.transform = 'translateY(-2px)';
+            });
+            installButton.addEventListener('mouseout', () => {
+                installButton.style.transform = 'translateY(0)';
+            });
+        }
 
         installButton.addEventListener('click', () => {
             this.installApp();

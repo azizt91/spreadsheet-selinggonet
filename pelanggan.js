@@ -55,28 +55,9 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     // Helper function to set active filter button
     function setActiveFilterButton(filterType) {
-        // Reset all buttons first
-        Object.values(filterButtons).forEach(btn => {
-            btn.classList.remove('bg-[#683fe4]');
-            btn.classList.add('bg-[#eae8f3]');
-            const btnText = btn.querySelector('p');
-            if (btnText) {
-                btnText.classList.remove('text-white');
-                btnText.classList.add('text-[#110e1b]');
-            }
-        });
-
-        // Set active button
+        Object.values(filterButtons).forEach((btn) => btn?.classList.remove('is-active'));
         const activeButton = filterButtons[filterType];
-        if (activeButton) {
-            activeButton.classList.remove('bg-[#eae8f3]');
-            activeButton.classList.add('bg-[#683fe4]');
-            const activeButtonText = activeButton.querySelector('p');
-            if (activeButtonText) {
-                activeButtonText.classList.remove('text-[#110e1b]');
-                activeButtonText.classList.add('text-white');
-            }
-        }
+        if (activeButton) activeButton.classList.add('is-active');
     }
 
     // Sticky Header Management
@@ -228,35 +209,10 @@ document.addEventListener('DOMContentLoaded', async () => {
 
         // Filter buttons
         Object.keys(filterButtons).forEach(key => {
-            filterButtons[key].addEventListener('click', () => {
-                currentFilter = key; // Set filter yang sedang aktif
-
-                // Loop ke semua tombol filter untuk mereset tampilannya
-                Object.values(filterButtons).forEach(btn => {
-                    btn.classList.remove('bg-[#683fe4]', 'text-white'); // Hapus kelas aktif
-                    btn.classList.add('bg-[#eae8f3]'); // Kembalikan warna latar non-aktif
-
-                    // Ambil elemen <p> di dalam tombol
-                    const textElement = btn.querySelector('p');
-                    if (textElement) {
-                        textElement.classList.remove('text-white'); // Hapus warna teks aktif
-                        textElement.classList.add('text-[#110e1b]'); // Kembalikan warna teks non-aktif
-                    }
-                });
-
-                const activeButton = filterButtons[key];
-                // Terapkan kelas aktif pada tombol yang baru diklik
-                activeButton.classList.remove('bg-[#eae8f3]');
-                activeButton.classList.add('bg-[#683fe4]', 'text-white');
-
-                // Terapkan warna teks aktif pada elemen <p> di dalamnya
-                const activeText = activeButton.querySelector('p');
-                if (activeText) {
-                    activeText.classList.remove('text-[#110e1b]');
-                    activeText.classList.add('text-white'); // Menggunakan 'text-white' yang lebih standar di Tailwind
-                }
-
-                fetchData(); // Muat ulang data sesuai filter baru
+            filterButtons[key]?.addEventListener('click', () => {
+                currentFilter = key;
+                setActiveFilterButton(key);
+                fetchData();
             });
         });
 
@@ -311,45 +267,74 @@ document.addEventListener('DOMContentLoaded', async () => {
         customerList.innerHTML = '';
         if (!data || data.length === 0) {
             customerList.innerHTML = `
-                <div class="flex flex-col items-center justify-center py-12 px-4">
-                    <span class="material-symbols-outlined text-gray-300 mb-4" style="font-size: 96px;">person_off</span>
-                    <p class="text-center text-gray-500 text-base font-medium">Tidak ada pelanggan ditemukan</p>
-                    <p class="text-center text-gray-400 text-sm mt-2">Coba ubah filter atau kata kunci pencarian</p>
+                <div class="selinggo-empty">
+                    <span class="icon-box icon-box--neutral icon-box--lg">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><circle cx="12" cy="6" r="4" fill="none" stroke="currentColor" stroke-width="1.5"/><path fill="none" stroke="currentColor" stroke-width="1.5" d="M20 17.5c0 2.485 0 4.5-8 4.5s-8-2.015-8-4.5S7.582 13 12 13s8 2.015 8 4.5Z"/></svg>
+                    </span>
+                    <h3 class="selinggo-empty__title">Tidak ada pelanggan ditemukan</h3>
+                    <p class="selinggo-empty__desc">Coba ubah filter status atau kata kunci pencarian.</p>
                 </div>
             `;
             return;
         }
-        data.forEach(profile => {
-            // Status pills styling
-            const statusBadge = profile.status === 'AKTIF'
-                ? '<span class="px-3 py-1 rounded-full bg-green-500 text-white text-xs font-semibold">Aktif</span>'
-                : '<span class="px-3 py-1 rounded-full bg-red-500 text-white text-xs font-semibold">Cabut</span>';
 
-            // Untuk pelanggan nonaktif, tampilkan tanggal cabut. Untuk aktif, tampilkan tanggal terdaftar
+        const wrapper = document.createElement('div');
+        wrapper.className = 'table-responsive';
+        wrapper.innerHTML = `
+            <table class="table table--hover table--align-middle">
+                <thead class="table__head--alt">
+                    <tr>
+                        <th scope="col">Pelanggan</th>
+                        <th scope="col">IDPL</th>
+                        <th scope="col">Tanggal</th>
+                        <th scope="col">Status</th>
+                        <th scope="col" class="text-end">Aksi</th>
+                    </tr>
+                </thead>
+                <tbody id="customer-table-body"></tbody>
+            </table>
+        `;
+        customerList.appendChild(wrapper);
+        const tbody = wrapper.querySelector('#customer-table-body');
+
+        data.forEach(profile => {
+            const statusBadge = profile.status === 'AKTIF'
+                ? '<span class="badge badge--soft badge--success">Aktif</span>'
+                : '<span class="badge badge--soft badge--danger">Cabut</span>';
+
             let dateInfo;
             if (profile.status === 'NONAKTIF') {
                 const churnDate = profile.churn_date
-                    ? new Date(profile.churn_date).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })
-                    : 'Belum diatur'; // Teks pengganti jika tanggal kosong
+                    ? new Date(profile.churn_date).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })
+                    : 'Belum diatur';
                 dateInfo = `Cabut: ${churnDate}`;
             } else {
-                const installDate = profile.installation_date ? new Date(profile.installation_date).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }) : 'N/A';
+                const installDate = profile.installation_date
+                    ? new Date(profile.installation_date).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })
+                    : '-';
                 dateInfo = `Terdaftar: ${installDate}`;
             }
 
-            const customerItem = document.createElement('div');
-            customerItem.className = "flex items-center gap-4 bg-white px-4 min-h-[72px] py-2 justify-between border-b border-gray-100 cursor-pointer hover:bg-gray-50";
-            customerItem.innerHTML = `
-                <div class="flex items-center gap-4 w-full">
-                    <div class="bg-center bg-no-repeat aspect-square bg-cover rounded-full h-14 w-14 shrink-0" style="background-image: url('${profile.photo_url || 'assets/login_illustration.svg'}');"></div>
-                    <div class="flex flex-col justify-center overflow-hidden">
-                        <p class="text-[#110e1b] text-base font-medium truncate">${profile.full_name}</p>
-                        <p class="text-[#625095] text-sm">${dateInfo}</p>
+            const initials = (profile.full_name || 'P').charAt(0).toUpperCase();
+            const row = document.createElement('tr');
+            row.style.cursor = 'pointer';
+            row.innerHTML = `
+                <td>
+                    <div class="flex items-center gap-3">
+                        <span class="avatar avatar--sm avatar--circle">
+                            ${profile.photo_url ? `<img class="avatar__image" src="${profile.photo_url}" alt="" />` : ''}
+                            <span class="avatar__fallback">${initials}</span>
+                        </span>
+                        <div class="font-medium">${profile.full_name || '-'}</div>
                     </div>
-                    <div class="shrink-0 ml-auto">${statusBadge}</div>
-                </div>`;
-            customerItem.addEventListener('click', () => openDetailView(profile.id));
-            customerList.appendChild(customerItem);
+                </td>
+                <td class="text-xs text-muted-foreground"><code>${profile.idpl || '-'}</code></td>
+                <td class="text-xs text-muted-foreground selinggo-num">${dateInfo}</td>
+                <td>${statusBadge}</td>
+                <td class="text-end"><span class="stat-card-footer__link">Detail →</span></td>
+            `;
+            row.addEventListener('click', () => openDetailView(profile.id));
+            tbody.appendChild(row);
         });
     }
 
@@ -963,18 +948,17 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     // UI Helpers
     function showLoading() {
-        customerList.innerHTML = Array(10).fill('').map(() => `<div class="skeleton-item flex items-center gap-4 bg-white px-4 min-h-[72px] py-2 justify-between border-b border-gray-100 animate-pulse"><div class="flex items-center gap-4 w-full"><div class="bg-gray-200 rounded-full h-14 w-14 shrink-0"></div><div class="flex flex-col justify-center gap-2 overflow-hidden flex-1"><div class="bg-gray-200 h-4 w-3/4 rounded"></div><div class="bg-gray-200 h-3 w-1/2 rounded"></div></div><div class="shrink-0 ml-auto"><div class="bg-gray-200 h-6 w-16 rounded-full"></div></div></div></div>`).join('');
+        customerList.innerHTML = `<div class="card__body flex flex-col gap-3">${Array(6).fill('').map(() => `<div class="flex items-center justify-between gap-4 py-2"><div class="flex items-center gap-3 flex-1"><div class="selinggo-skeleton selinggo-skeleton--circle" style="width: 2.25rem; height: 2.25rem;"></div><div class="selinggo-skeleton" style="width: 45%; height: 1rem;"></div></div><div class="selinggo-skeleton" style="width: 4.5rem; height: 1.5rem;"></div></div>`).join('')}</div>`;
     }
 
     async function loadUnpaidBills(profileId) {
         const unpaidBillsList = document.getElementById('unpaid-bills-list');
-        unpaidBillsList.innerHTML = '<p class="text-sm text-gray-500 px-4">Memuat tagihan...</p>';
+        unpaidBillsList.innerHTML = '<p class="text-sm text-muted-foreground">Memuat tagihan...</p>';
 
-        // const { data, error } = await supabase.from('invoices').select('*').eq('customer_id', profileId).eq('status', 'unpaid');
         const { data, error } = await supabase.from('invoices').select('*, profiles!inner(*), packages(price)').eq('customer_id', profileId).eq('status', 'unpaid');
 
         if (error) {
-            unpaidBillsList.innerHTML = `<p class="text-sm text-red-500 px-4">Gagal memuat tagihan.</p>`;
+            unpaidBillsList.innerHTML = `<div class="selinggo-callout selinggo-callout--danger">Gagal memuat tagihan.</div>`;
             return;
         }
 
@@ -982,16 +966,16 @@ document.addEventListener('DOMContentLoaded', async () => {
             unpaidBillsList.innerHTML = '';
             data.forEach(bill => {
                 unpaidBillsList.innerHTML += `
-                    <div class="flex items-center gap-4 bg-[#f0eff3] px-4 min-h-[72px] py-2 justify-between rounded-lg mb-2">
-                        <div class="flex flex-col justify-center">
-                            <p class="text-[#110e1b] text-base font-medium">${bill.profiles.full_name || '-'}</p>
-                            <p class="text-[#625095] text-sm">${bill.invoice_period || '-'}</p>
+                    <div class="selinggo-list-item">
+                        <div>
+                            <div class="font-medium text-sm">${bill.profiles.full_name || '-'}</div>
+                            <div class="text-xs text-muted-foreground mt-1">Periode: ${bill.invoice_period || '-'}</div>
                         </div>
-                        <div class="shrink-0"><p class="text-yellow-600 text-sm font-bold">${new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR' }).format(bill.packages ? bill.packages.price : bill.amount)}</p></div>
+                        <span class="badge badge--soft badge--warning selinggo-num">${new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(bill.packages ? bill.packages.price : bill.amount)}</span>
                     </div>`;
             });
         } else {
-            unpaidBillsList.innerHTML = '<p class="text-sm text-gray-500 px-4">Tidak ada tagihan yang belum dibayar.</p>';
+            unpaidBillsList.innerHTML = '<p class="text-sm text-muted-foreground">Tidak ada tagihan yang belum dibayar.</p>';
         }
     }
 

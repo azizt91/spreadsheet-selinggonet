@@ -9,11 +9,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     const notificationList = document.getElementById('notification-list');
     const clearButton = document.getElementById('clear-notifications');
     const markAllReadButton = document.getElementById('mark-all-read');
-    const loadingSpinner = document.createElement('div');
-    loadingSpinner.className = 'text-center p-8 text-gray-500';
-    loadingSpinner.innerText = 'Memuat notifikasi...';
 
-    // Helper function untuk mark as read
+    // Helper function untuk mark as read (Supabase untouched)
     async function markAsRead(notificationId, userId) {
         try {
             const { error } = await supabase.from('notification_reads').upsert({
@@ -35,16 +32,14 @@ document.addEventListener('DOMContentLoaded', async () => {
         }
     }
 
-    // Helper function untuk delete notification
+    // Helper function untuk delete notification (Supabase untouched)
     async function deleteNotification(notificationId) {
         try {
-            // Hapus dari notification_reads terlebih dahulu (jika ada)
             await supabase
                 .from('notification_reads')
                 .delete()
                 .eq('notification_id', notificationId);
 
-            // Kemudian hapus notifikasi utama
             const { error } = await supabase
                 .from('notifications')
                 .delete()
@@ -64,72 +59,72 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
 
     async function renderNotifications() {
-        notificationList.innerHTML = '';
-        notificationList.appendChild(loadingSpinner);
+        notificationList.innerHTML = `
+            <div class="card">
+                <div class="card__body flex items-center justify-center gap-3 py-10">
+                    <div class="selinggo-spinner"></div>
+                    <span class="text-sm text-muted-foreground">Memuat notifikasi...</span>
+                </div>
+            </div>
+        `;
 
         try {
-            // Panggil fungsi SQL dengan parameter user ID yang jelas
             const { data: notifications, error } = await supabase.rpc('get_user_notifications', {
                 user_id_param: user.id
             });
 
             if (error) throw error;
-            
-            notificationList.innerHTML = ''; // Hapus spinner
+
+            notificationList.innerHTML = '';
 
             if (!notifications || notifications.length === 0) {
                 notificationList.innerHTML = `
-                    <div class="text-center p-8 bg-white rounded-lg shadow-sm">
-                        <p class="text-gray-500">Tidak ada notifikasi saat ini.</p>
+                    <div class="card">
+                        <div class="card__body selinggo-empty">
+                            <span class="icon-box icon-box--neutral icon-box--lg">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5"><path d="M18.75 9.71v-.705C18.75 5.136 15.726 2 12 2S5.25 5.136 5.25 9.005v.705a4.4 4.4 0 0 1-.692 2.375L3.45 13.81c-1.011 1.575-.239 3.716 1.52 4.214a25.8 25.8 0 0 0 14.06 0c1.759-.498 2.531-2.639 1.52-4.213l-1.108-1.725a4.4 4.4 0 0 1-.693-2.375Z"/><path stroke-linecap="round" d="M7.5 19c.655 1.748 2.422 3 4.5 3s3.845-1.252 4.5-3"/></g></svg>
+                            </span>
+                            <h3 class="selinggo-empty__title">Tidak ada notifikasi</h3>
+                            <p class="selinggo-empty__desc">Semua pemberitahuan sistem dan pembayaran pelanggan akan tampil di sini.</p>
+                        </div>
                     </div>
                 `;
                 return;
             }
 
-            notifications.forEach(notif => {
+            notifications.forEach((notif) => {
                 const item = document.createElement('div');
-                item.className = 'notification-item bg-white p-4 rounded-lg shadow-sm border border-gray-200 transition-all duration-200 ease-in-out';
-
-                // Tambahkan style untuk notifikasi yang belum dibaca
-                if (!notif.is_read) {
-                    item.classList.add('font-bold', 'border-blue-500');
-                } else {
-                    item.classList.add('opacity-70');
-                }
-
-                // Simpan data notifikasi di elemen itu sendiri
+                item.className = `selinggo-list-item ${!notif.is_read ? 'selinggo-list-item--unread' : ''}`;
                 item.dataset.id = notif.id;
                 item.dataset.url = notif.url || '#';
                 item.dataset.isRead = notif.is_read;
 
                 item.innerHTML = `
-                    <div class="flex items-start gap-3">
-                        <div class="flex-shrink-0 w-10 h-10 ${notif.is_read ? 'bg-gray-100 text-gray-500' : 'bg-blue-100 text-blue-600'} rounded-full flex items-center justify-center">
-                            🔔
+                    <div class="flex items-start gap-3 flex-1 min-w-0">
+                        <span class="icon-box ${notif.is_read ? 'icon-box--neutral' : 'icon-box--primary'} shrink-0">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5"><path d="M18.75 9.71v-.705C18.75 5.136 15.726 2 12 2S5.25 5.136 5.25 9.005v.705a4.4 4.4 0 0 1-.692 2.375L3.45 13.81c-1.011 1.575-.239 3.716 1.52 4.214a25.8 25.8 0 0 0 14.06 0c1.759-.498 2.531-2.639 1.52-4.213l-1.108-1.725a4.4 4.4 0 0 1-.693-2.375Z"/><path stroke-linecap="round" d="M7.5 19c.655 1.748 2.422 3 4.5 3s3.845-1.252 4.5-3"/></g></svg>
+                        </span>
+                        <div class="flex-1 min-w-0 cursor-pointer notification-content">
+                            <div class="flex items-center flex-wrap gap-2">
+                                <span class="font-semibold text-sm">${notif.title}</span>
+                                ${!notif.is_read ? '<span class="badge badge--soft badge--primary">Baru</span>' : '<span class="badge badge--soft badge--neutral">Dibaca</span>'}
+                            </div>
+                            <p class="text-sm text-muted-foreground mt-1">${notif.body}</p>
+                            <p class="text-xs text-muted-foreground mt-2">${new Date(notif.created_at).toLocaleString('id-ID')}</p>
                         </div>
-                        <div class="flex-1 cursor-pointer notification-content">
-                            <p class="text-gray-800 ${!notif.is_read ? 'font-semibold' : 'font-medium'}">${notif.title}</p>
-                            <p class="text-sm text-gray-600 font-normal">${notif.body}</p>
-                            <p class="text-xs text-gray-400 mt-2 font-normal">${new Date(notif.created_at).toLocaleString('id-ID')}</p>
-                        </div>
-                        <div class="flex flex-col gap-2 ml-2">
-                            ${!notif.is_read ? `
-                                <button class="mark-read-btn w-8 h-8 bg-blue-100 hover:bg-blue-200 text-blue-600 rounded-full flex items-center justify-center transition-colors" title="Tandai sudah dibaca">
-                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
-                                        <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/>
-                                    </svg>
-                                </button>
-                            ` : ''}
-                            <button class="delete-btn w-8 h-8 bg-red-100 hover:bg-red-200 text-red-600 rounded-full flex items-center justify-center transition-colors" title="Hapus notifikasi">
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
-                                    <path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/>
-                                </svg>
+                    </div>
+                    <div class="flex items-center gap-1 shrink-0">
+                        ${!notif.is_read ? `
+                            <button type="button" class="mark-read-btn button button--soft button--primary button--icon-only button--sm" title="Tandai sudah dibaca" aria-label="Tandai sudah dibaca">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m5 13l4 4L19 7"/></svg>
                             </button>
-                        </div>
+                        ` : ''}
+                        <button type="button" class="delete-btn button button--soft button--danger button--icon-only button--sm" title="Hapus notifikasi" aria-label="Hapus notifikasi">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.5" d="M20.5 6h-17m15.333 2.5l-.46 6.9c-.177 2.654-.265 3.981-1.13 4.79c-.865.81-2.195.81-4.856.81h-.774c-2.66 0-3.99 0-4.856-.81c-.865-.809-.953-2.136-1.13-4.79l-.46-6.9M9.5 11l.5 5m4.5-5l-.5 5"/></svg>
+                        </button>
                     </div>
                 `;
 
-                // Event listener untuk konten notifikasi (navigasi)
                 const content = item.querySelector('.notification-content');
                 content.addEventListener('click', async () => {
                     if (item.dataset.isRead === 'false') {
@@ -140,7 +135,6 @@ document.addEventListener('DOMContentLoaded', async () => {
                     }
                 });
 
-                // Event listener untuk tombol mark as read
                 const markReadBtn = item.querySelector('.mark-read-btn');
                 if (markReadBtn) {
                     markReadBtn.addEventListener('click', async (e) => {
@@ -150,7 +144,6 @@ document.addEventListener('DOMContentLoaded', async () => {
                     });
                 }
 
-                // Event listener untuk tombol delete
                 const deleteBtn = item.querySelector('.delete-btn');
                 deleteBtn.addEventListener('click', async (e) => {
                     e.stopPropagation();
@@ -162,32 +155,31 @@ document.addEventListener('DOMContentLoaded', async () => {
 
                 notificationList.appendChild(item);
             });
-
         } catch (error) {
-            notificationList.innerHTML = `<div class="text-center p-8 bg-red-50 text-red-700 rounded-lg">Gagal memuat notifikasi: ${error.message}</div>`;
+            notificationList.innerHTML = `
+                <div class="selinggo-callout selinggo-callout--danger">
+                    Gagal memuat notifikasi: ${error.message}
+                </div>
+            `;
             console.error(error);
         }
     }
 
-    // Event listener untuk tombol "Tandai Semua Sudah Dibaca"
     markAllReadButton.addEventListener('click', async () => {
         if (confirm('Tandai semua notifikasi sebagai sudah dibaca?')) {
             try {
-                // Ambil semua notifikasi yang belum dibaca untuk user ini
                 const { data: unreadNotifications, error: fetchError } = await supabase.rpc('get_user_notifications', {
                     user_id_param: user.id
                 });
 
                 if (fetchError) throw fetchError;
 
-                // Filter hanya yang belum dibaca
                 const unreadIds = unreadNotifications
-                    .filter(notif => !notif.is_read)
-                    .map(notif => notif.id);
+                    .filter((notif) => !notif.is_read)
+                    .map((notif) => notif.id);
 
                 if (unreadIds.length > 0) {
-                    // Tandai semua sebagai sudah dibaca
-                    const readRecords = unreadIds.map(notificationId => ({
+                    const readRecords = unreadIds.map((notificationId) => ({
                         notification_id: notificationId,
                         user_id: user.id
                     }));
@@ -213,11 +205,9 @@ document.addEventListener('DOMContentLoaded', async () => {
         }
     });
 
-    // Event listener untuk tombol "Hapus Semua Notifikasi"
     clearButton.addEventListener('click', async () => {
         if (confirm('PERHATIAN: Ini akan menghapus SEMUA notifikasi Anda secara permanen. Lanjutkan?')) {
             try {
-                // Ambil semua notifikasi untuk user ini
                 const { data: userNotifications, error: fetchError } = await supabase.rpc('get_user_notifications', {
                     user_id_param: user.id
                 });
@@ -225,17 +215,13 @@ document.addEventListener('DOMContentLoaded', async () => {
                 if (fetchError) throw fetchError;
 
                 if (userNotifications.length > 0) {
-                    const notificationIds = userNotifications.map(notif => notif.id);
+                    const notificationIds = userNotifications.map((notif) => notif.id);
 
-                    // Hapus semua read records untuk user ini
                     await supabase
                         .from('notification_reads')
                         .delete()
                         .in('notification_id', notificationIds);
 
-                    // Hapus semua notifikasi yang relevan untuk user ini
-                    // Catatan: Ini hanya akan menghapus notifikasi yang ditujukan khusus untuk user ini
-                    // atau notifikasi umum. Notifikasi untuk admin lain tetap ada.
                     const { error: deleteError } = await supabase
                         .from('notifications')
                         .delete()
@@ -255,6 +241,5 @@ document.addEventListener('DOMContentLoaded', async () => {
         }
     });
 
-    // Render notifikasi saat halaman dimuat
     renderNotifications();
 });

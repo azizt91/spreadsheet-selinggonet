@@ -1,0 +1,631 @@
+/* Selinggonet Admin Overrides for Stisla v3 Meridian
+ * Keeps styling cohesive with Stisla design tokens in both light and dark themes.
+ */
+
+/* Sidebar brand logo */
+.sidebar__brand-logo {
+  width: 1.75rem;
+  height: 1.75rem;
+  object-fit: contain;
+  border-radius: 0.45rem;
+  flex-shrink: 0;
+}
+
+/* Notification bell badge (compatible with notification-badge.js) */
+#notification-bell {
+  position: relative;
+}
+
+#notification-badge {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  min-width: 1.15rem;
+  height: 1.15rem;
+  padding: 0 0.3rem;
+  border-radius: 9999px;
+  background-color: var(--color-danger);
+  color: #ffffff;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  box-shadow: 0 0 0 2px var(--color-background);
+}
+
+#notification-badge.hidden {
+  display: none !important;
+}
+
+/* Topbar live datetime */
+.topbar-datetime {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.8125rem;
+  color: var(--color-muted-foreground);
+  white-space: nowrap;
+}
+
+.topbar-datetime svg {
+  flex-shrink: 0;
+  opacity: 0.75;
+}
+
+@media (max-width: 47.99rem) {
+  .topbar-datetime {
+    display: none;
+  }
+}
+
+/* Dashboard page action filters */
+.dashboard-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.625rem;
+}
+
+.dashboard-filters .select {
+  width: auto;
+  min-width: 9.5rem;
+}
+
+@media (max-width: 39.99rem) {
+  .dashboard-filters {
+    width: 100%;
+  }
+  .dashboard-filters .select {
+    flex: 1 1 8rem;
+    min-width: 0;
+  }
+}
+
+/* Stat cards tuned for IDR currency & operational counts */
+.stat__value--currency {
+  font-size: clamp(1.4rem, 2.1vw, 1.95rem);
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+  font-variant-numeric: tabular-nums;
+  word-break: break-word;
+}
+
+.stat__value--count {
+  font-size: clamp(1.75rem, 2.4vw, 2.25rem);
+  font-weight: 500;
+  line-height: 1.05;
+  letter-spacing: -0.025em;
+  font-variant-numeric: tabular-nums;
+}
+
+.card--clickable {
+  cursor: pointer;
+  transition:
+    border-color 0.2s ease,
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.card--clickable:hover {
+  border-color: var(--color-primary);
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px -10px color-mix(in oklch, var(--color-primary) 28%, transparent);
+}
+
+.stat-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-top: auto;
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--color-border);
+  font-size: 0.75rem;
+  color: var(--color-muted-foreground);
+}
+
+.stat-card-footer__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-weight: 500;
+  color: var(--color-primary);
+}
+
+/* Chart.js container inside Meridian cards */
+.selinggo-chart-container {
+  position: relative;
+  width: 100%;
+  height: 290px;
+}
+
+@media (max-width: 47.99rem) {
+  .selinggo-chart-container {
+    height: 245px;
+  }
+}
+
+/* Theme-aware Skeleton Loader */
+@keyframes selinggo-shimmer {
+  0% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0.45;
+  }
+}
+
+.selinggo-skeleton {
+  background-color: var(--color-surface-2);
+  border-radius: 0.5rem;
+  animation: selinggo-shimmer 1.4s ease-in-out infinite;
+}
+
+.selinggo-skeleton--circle {
+  border-radius: 0.75rem;
+}
+
+/* Avatar image helper for dynamic Supabase photo_url */
+.avatar__image--hidden {
+  display: none !important;
+}
+
+/* Sidebar logout button reset */
+button.sidebar__button {
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+}
+
+/* User email subtitle inside topbar dropdown menu */
+.menu__user-email {
+  padding-inline: var(--menu-group-label-padding-inline, calc(var(--spacing) * 3));
+  padding-block: 0 calc(var(--spacing) * 2);
+  margin-top: calc(var(--spacing) * -0.5);
+  font-size: var(--text-xs, 0.75rem);
+  color: var(--color-muted-foreground);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Mobile datetime line inside page header */
+.mobile-datetime-line {
+  display: none;
+  margin-top: 0.25rem;
+  font-size: 0.75rem;
+  color: var(--color-muted-foreground);
+}
+
+@media (max-width: 47.99rem) {
+  .mobile-datetime-line {
+    display: block;
+  }
+}
+
+/* ── Shared Admin Components (Light & Dark Theme Native) ──────────────────── */
+
+/* Modal / Dialog Backdrop (compatible with .hidden toggling in vanilla JS) */
+.selinggo-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  background-color: rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(4px);
+  overflow-y: auto;
+}
+
+.selinggo-modal-backdrop.hidden {
+  display: none !important;
+}
+
+.selinggo-modal {
+  width: 100%;
+  max-width: 32rem;
+  max-height: 90dvh;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--color-surface);
+  color: var(--color-foreground);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl, 1rem);
+  box-shadow: var(--shadow-xl, 0 20px 40px -12px rgba(0, 0, 0, 0.35));
+  overflow: hidden;
+}
+
+.selinggo-modal--lg {
+  max-width: 44rem;
+}
+
+.selinggo-modal--xl {
+  max-width: 56rem;
+}
+
+.selinggo-modal__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 1.25rem;
+  border-bottom: 1px solid var(--color-border);
+  flex-shrink: 0;
+}
+
+.selinggo-modal__title {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--color-foreground);
+  margin: 0;
+}
+
+.selinggo-modal__body {
+  padding: 1.25rem;
+  overflow-y: auto;
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.selinggo-modal__footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding: 0.875rem 1.25rem;
+  border-top: 1px solid var(--color-border);
+  background-color: var(--color-surface-2);
+  flex-shrink: 0;
+}
+
+/* Segmented Tabs / Filter Bar */
+.selinggo-tabs {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  border-radius: var(--radius-lg, 0.75rem);
+  background-color: var(--color-surface-2);
+  border: 1px solid var(--color-border);
+}
+
+.selinggo-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.45rem 0.9rem;
+  border: 0;
+  border-radius: var(--radius-md, 0.5rem);
+  background: transparent;
+  color: var(--color-muted-foreground);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+  white-space: nowrap;
+}
+
+.selinggo-tab:hover {
+  color: var(--color-foreground);
+}
+
+.selinggo-tab.is-active {
+  background-color: var(--color-surface);
+  color: var(--color-foreground);
+  box-shadow: var(--shadow-sm, 0 1px 2px rgba(0, 0, 0, 0.08));
+}
+
+/* Filter Toolbar */
+.selinggo-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.selinggo-toolbar__search {
+  flex: 1 1 16rem;
+  min-width: 12rem;
+}
+
+.selinggo-toolbar__controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* Stack List Items (Notifications, Packages, Payment Methods, Expenses, etc.) */
+.selinggo-list-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.selinggo-list-item {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 1.125rem;
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg, 0.75rem);
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.selinggo-list-item:hover {
+  border-color: var(--color-border-strong, var(--color-primary));
+}
+
+.selinggo-list-item--unread {
+  border-inline-start: 3px solid var(--color-primary);
+  background-color: color-mix(in oklch, var(--color-primary) 5%, var(--color-surface));
+}
+
+/* Responsive Form Grids */
+.selinggo-form-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+}
+
+@media (min-width: 40rem) {
+  .selinggo-form-grid--2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .selinggo-form-grid--3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.selinggo-field-hint {
+  font-size: 0.75rem;
+  color: var(--color-muted-foreground);
+  margin-top: 0.25rem;
+}
+
+.selinggo-divider {
+  border: 0;
+  border-top: 1px solid var(--color-border);
+  margin: 0.5rem 0;
+}
+
+/* Empty State */
+.selinggo-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 3rem 1.5rem;
+  gap: 0.75rem;
+  color: var(--color-muted-foreground);
+}
+
+.selinggo-empty__title {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--color-foreground);
+  margin: 0;
+}
+
+.selinggo-empty__desc {
+  font-size: 0.8125rem;
+  color: var(--color-muted-foreground);
+  max-width: 24rem;
+  margin: 0;
+}
+
+/* Soft Surface Box (for previews, summary cards, info callouts) */
+.selinggo-surface-box {
+  padding: 0.875rem 1rem;
+  border-radius: var(--radius-md, 0.5rem);
+  background-color: var(--color-surface-2);
+  border: 1px solid var(--color-border);
+}
+
+/* Alert Callout */
+.selinggo-callout {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 0.875rem 1rem;
+  border-radius: var(--radius-md, 0.5rem);
+  border: 1px solid var(--color-border);
+  background-color: var(--color-surface-2);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+}
+
+.selinggo-callout--info {
+  border-color: color-mix(in oklch, var(--color-info) 35%, transparent);
+  background-color: color-mix(in oklch, var(--color-info) 10%, var(--color-surface));
+}
+
+.selinggo-callout--warning {
+  border-color: color-mix(in oklch, var(--color-warning) 35%, transparent);
+  background-color: color-mix(in oklch, var(--color-warning) 10%, var(--color-surface));
+}
+
+.selinggo-callout--success {
+  border-color: color-mix(in oklch, var(--color-success) 35%, transparent);
+  background-color: color-mix(in oklch, var(--color-success) 10%, var(--color-surface));
+}
+
+.selinggo-callout--danger {
+  border-color: color-mix(in oklch, var(--color-danger) 35%, transparent);
+  background-color: color-mix(in oklch, var(--color-danger) 10%, var(--color-surface));
+}
+
+/* Color picker preview input */
+.selinggo-color-input {
+  width: 2.75rem;
+  height: 2.375rem;
+  padding: 0.2rem;
+  border-radius: var(--radius-md, 0.5rem);
+  border: 1px solid var(--color-border);
+  background-color: var(--color-surface);
+  cursor: pointer;
+}
+
+/* Loading spinner */
+@keyframes selinggo-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.selinggo-spinner {
+  width: 1.5rem;
+  height: 1.5rem;
+  border: 2px solid var(--color-border);
+  border-top-color: var(--color-primary);
+  border-radius: 9999px;
+  animation: selinggo-spin 0.7s linear infinite;
+}
+
+/* Tabular numbers for financial tables */
+.selinggo-num {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* Toast Notification */
+.selinggo-toast {
+  position: fixed;
+  bottom: 1.25rem;
+  right: 1.25rem;
+  z-index: 1500;
+  max-width: 24rem;
+  padding: 0.75rem 1rem;
+  border-radius: var(--radius-lg, 0.75rem);
+  background-color: var(--color-surface);
+  color: var(--color-foreground);
+  border: 1px solid var(--color-border);
+  box-shadow: var(--shadow-xl, 0 12px 32px rgba(0, 0, 0, 0.25));
+  font-size: 0.875rem;
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+}
+
+.selinggo-toast--success {
+  border-inline-start: 4px solid var(--color-success);
+}
+
+.selinggo-toast--danger {
+  border-inline-start: 4px solid var(--color-danger);
+}
+
+.selinggo-toast--info {
+  border-inline-start: 4px solid var(--color-info);
+}
+
+/* Responsive utilities for flex wrapping on mobile */
+@media (max-width: 47.99rem) {
+  .selinggo-list-item {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+
+/* Auth (Login) Page Helpers */
+.auth-form-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
+}
+
+.auth-form-brand__logo {
+  width: 2.25rem;
+  height: 2.25rem;
+  object-fit: contain;
+  border-radius: 0.5rem;
+}
+
+.auth-form-brand__name {
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: var(--color-foreground);
+  letter-spacing: -0.015em;
+}
+
+.auth-aside-logo {
+  width: 1.5rem;
+  height: 1.5rem;
+  object-fit: contain;
+}
+
+.auth__form .selinggo-callout.hidden {
+  display: none !important;
+}
+
+.auth-submit-inner {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+/* Meridian-native PWA Install button styling on Auth page */
+#pwa-install-container {
+  position: fixed !important;
+  bottom: 1.5rem !important;
+  right: 1.5rem !important;
+  z-index: 1000 !important;
+}
+
+#pwa-install-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 0.5rem !important;
+  box-shadow: var(--shadow-lg, 0 8px 24px rgba(0, 0, 0, 0.28)) !important;
+}
+
+/* Match browser autofill & native controls to active Light/Dark theme */
+html[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+html[data-theme="light"] {
+  color-scheme: light;
+}
+
+.input:-webkit-autofill,
+.input:-webkit-autofill:hover,
+.input:-webkit-autofill:focus,
+.input:-webkit-autofill:active {
+  -webkit-text-fill-color: var(--color-foreground) !important;
+  -webkit-box-shadow: 0 0 0 1000px var(--input-group-bg, var(--color-surface)) inset !important;
+  box-shadow: 0 0 0 1000px var(--input-group-bg, var(--color-surface)) inset !important;
+  caret-color: var(--color-foreground);
+  transition: background-color 9999s ease-in-out 0s;
+}
+
+/* Ensure .hidden always overrides unlayered Selinggonet layout helpers (Tailwind v4 cascade layers) */
+[class*="selinggo-"].hidden,
+.dashboard-filters.hidden {
+  display: none !important;
+}
+
+
+
+
+

@@ -1,200 +1,184 @@
-<!DOCTYPE html>
-<html lang="id">
+<!doctype html>
+<html lang="id" data-theme="light">
 
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Login - Selinggonet</title>
 
   <!-- PWA Meta Tags -->
-  <meta name="theme-color" content="#667eea">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <meta name="apple-mobile-web-app-title" content="Selinggonet">
-  <meta name="description" content="Sistem manajemen pelanggan ISP dengan integrasi Google Sheets">
+  <meta name="theme-color" content="#2274e2" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Selinggonet" />
+  <meta name="description" content="Sistem manajemen pelanggan dan tagihan ISP Selinggonet" />
 
   <!-- PWA Icons -->
-  <link rel="icon" type="image/png" sizes="512x512" href="assets/logo_512x512.png">
-  <link rel="apple-touch-icon" sizes="192x192" href="assets/logo_192x192.png">
+  <link rel="icon" type="image/png" sizes="512x512" href="assets/logo_512x512.png" />
+  <link rel="apple-touch-icon" sizes="192x192" href="assets/logo_192x192.png" />
 
   <!-- PWA Manifest -->
-  <link rel="manifest" href="manifest.json">
+  <link rel="manifest" href="manifest.json" />
 
-  <!-- Fonts and Tailwind CSS -->
-  <link rel="stylesheet" href="assets/css/fonts.css">
-  <link rel="stylesheet" href="assets/css/main.css">
+  <!-- Apply saved theme before first paint -->
+  <script>
+    (function () {
+      var t = localStorage.getItem('stisla-theme');
+      if (t === 'dark' || t === 'light') document.documentElement.dataset.theme = t;
+    })();
+  </script>
 
-  <style>
-    .gradient-bg {
-      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-    }
-
-    .glass-effect {
-      background: rgba(255, 255, 255, 0.25);
-      backdrop-filter: blur(10px);
-      border: 1px solid rgba(255, 255, 255, 0.18);
-    }
-
-    .floating-animation {
-      animation: floating 3s ease-in-out infinite;
-    }
-
-    @keyframes floating {
-
-      0%,
-      100% {
-        transform: translateY(0px);
-      }
-
-      50% {
-        transform: translateY(-10px);
-      }
-    }
-
-    .fade-in {
-      animation: fadeIn 0.8s ease-out;
-    }
-
-    @keyframes fadeIn {
-      from {
-        opacity: 0;
-        transform: translateY(30px);
-      }
-
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
-    }
-
-    .input-focus {
-      transition: all 0.3s ease;
-    }
-
-    .input-focus:focus {
-      transform: translateY(-2px);
-      box-shadow: 0 10px 25px rgba(80, 30, 230, 0.15);
-    }
-
-    .btn-hover {
-      transition: all 0.3s ease;
-    }
-
-    .btn-hover:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 15px 35px rgba(80, 30, 230, 0.3);
-    }
-  </style>
-
+  <!-- Fonts & Stisla v3 Meridian Styles -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" />
+  <link rel="stylesheet" href="assets/stisla/css/style.css" />
+  <link rel="stylesheet" href="assets/stisla/css/admin-overrides.css?v=1.7.8" />
 </head>
 
 <body>
-  <div class="gradient-bg min-h-screen flex items-center justify-center p-4"
-    style='font-family: Manrope, "Noto Sans", sans-serif;'>
-    <div class="w-full max-w-md">
-      <!-- Logo and Brand -->
-      <div class="text-center mb-8 fade-in">
-        <div class="floating-animation">
-          <div class="w-20 h-20 mx-auto mb-4 bg-white rounded-full flex items-center justify-center shadow-lg p-2">
-            <img id="login-logo" src="assets/sn-blue.png" alt="Logo" class="w-12 h-12 object-contain">
+  <main class="auth">
+    <section class="auth__panel">
+      <button
+        type="button"
+        class="button button--ghost button--neutral button--icon-only auth__toggle"
+        data-theme-toggle
+        aria-label="Ubah tema"
+        title="Ubah tema (Terang / Gelap)"
+      >
+        <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true">
+          <path fill="currentColor" d="m21.067 11.857l-.642-.388zm-8.924-8.924l-.388-.642zM21.25 12A9.25 9.25 0 0 1 12 21.25v1.5c5.937 0 10.75-4.813 10.75-10.75zM12 21.25A9.25 9.25 0 0 1 2.75 12h-1.5c0 5.937 4.813 10.75 10.75 10.75zM2.75 12A9.25 9.25 0 0 1 12 2.75v-1.5C6.063 1.25 1.25 6.063 1.25 12zm12.75 2.25A5.75 5.75 0 0 1 9.75 8.5h-1.5a7.25 7.25 0 0 0 7.25 7.25zm4.925-2.781A5.75 5.75 0 0 1 15.5 14.25v1.5a7.25 7.25 0 0 0 6.21-3.505zM9.75 8.5a5.75 5.75 0 0 1 2.781-4.925l-.776-1.284A7.25 7.25 0 0 0 8.25 8.5zM12 2.75a.38.38 0 0 1-.268-.118a.3.3 0 0 1-.082-.155c-.004-.031-.002-.121.105-.186l.776 1.284c.503-.304.665-.861.606-1.299c-.062-.455-.42-1.026-1.137-1.026zm9.71 9.495c-.066.107-.156.109-.187.105a.3.3 0 0 1-.155-.082a.38.38 0 0 1-.118-.268h1.5c0-.717-.571-1.075-1.026-1.137c-.438-.059-.995.103-1.299.606z" />
+        </svg>
+      </button>
+
+      <div class="auth__form">
+        <div class="flex flex-col gap-3">
+          <div class="auth-form-brand">
+            <img id="login-logo" src="assets/sn-blue.png" alt="Logo Selinggonet" class="auth-form-brand__logo" />
+            <span id="login-app-name" class="auth-form-brand__name app-name">Selinggonet</span>
+          </div>
+          <div>
+            <h2 class="text-2xl font-semibold">Selamat Datang</h2>
+            <p class="text-muted-foreground mt-1 text-sm">Silakan masuk ke akun Anda untuk melanjutkan.</p>
           </div>
         </div>
-        <h1 id="login-app-name" class="text-3xl font-bold text-white mb-2">Selinggonet</h1>
-      </div>
 
-      <!-- Login Form -->
-      <div class="glass-effect rounded-2xl p-8 shadow-2xl fade-in">
-        <div class="text-center mb-6">
-          <h2 class="text-2xl font-bold text-white mb-2">Welcome Back</h2>
-          <p class="text-white/70 text-sm">Silakan masuk ke akun Anda</p>
-        </div>
-
-        <form id="login-form" class="space-y-6">
-          <!-- Email Input -->
-          <div class="space-y-2">
-            <label for="username" class="block text-sm font-medium text-white/90">Email</label>
-            <div class="relative">
-              <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                <svg class="h-5 w-5 text-white/50" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                    d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+        <form id="login-form" class="flex flex-col gap-4">
+          <div class="field">
+            <label for="email" class="field__label">Email</label>
+            <div class="input-group input-group--lg">
+              <span class="input-group__text">
+                <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true">
+                  <g fill="none" stroke="currentColor" stroke-width="1.5">
+                    <path d="M2 12c0-3.771 0-5.657 1.172-6.828S6.229 4 10 4h4c3.771 0 5.657 0 6.828 1.172S22 8.229 22 12s0 5.657-1.172 6.828S17.771 20 14 20h-4c-3.771 0-5.657 0-6.828-1.172S2 15.771 2 12Z" />
+                    <path stroke-linecap="round" d="m6 8l2.159 1.8c1.837 1.53 2.755 2.295 3.841 2.295s2.005-.765 3.841-2.296L18 8" />
+                  </g>
                 </svg>
-              </div>
-              <input id="email" type="email" placeholder="Masukkan email"
-                class="input-focus w-full pl-10 pr-4 py-3 bg-white/10 border border-white/20 rounded-xl text-white placeholder-white/50 focus:outline-none focus:ring-2 focus:ring-white/30 focus:border-transparent"
-                required />
+              </span>
+              <input
+                type="email"
+                class="input"
+                id="email"
+                placeholder="nama@email.com"
+                autocomplete="email"
+                required
+              />
             </div>
           </div>
 
-          <!-- Password Input -->
-          <div class="space-y-2">
-            <label for="password" class="block text-sm font-medium text-white/90">Password</label>
-            <div class="relative">
-              <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                <svg class="h-5 w-5 text-white/50" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                    d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+          <div class="field">
+            <label for="password" class="field__label">Password</label>
+            <div class="input-group input-group--lg">
+              <span class="input-group__text">
+                <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true">
+                  <g fill="none" stroke="currentColor" stroke-width="1.5">
+                    <path d="M2 16c0-2.828 0-4.243.879-5.121C3.757 10 5.172 10 8 10h8c2.828 0 4.243 0 5.121.879C22 11.757 22 13.172 22 16s0 4.243-.879 5.121C20.243 22 18.828 22 16 22H8c-2.828 0-4.243 0-5.121-.879C2 20.243 2 18.828 2 16Z" />
+                    <circle cx="12" cy="16" r="2" />
+                    <path stroke-linecap="round" d="M6 10V8a6 6 0 1 1 12 0v2" />
+                  </g>
                 </svg>
-              </div>
-              <input id="password" type="password" placeholder="Masukkan password"
-                class="input-focus w-full pl-10 pr-4 py-3 bg-white/10 border border-white/20 rounded-xl text-white placeholder-white/50 focus:outline-none focus:ring-2 focus:ring-white/30 focus:border-transparent"
-                required />
+              </span>
+              <input
+                type="password"
+                class="input"
+                id="password"
+                placeholder="Masukkan password"
+                autocomplete="current-password"
+                required
+              />
+              <button
+                type="button"
+                class="input-group__text"
+                data-password-toggle
+                aria-controls="password"
+                aria-label="Tampilkan password"
+                aria-pressed="false"
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true">
+                  <g fill="none" stroke="currentColor" stroke-width="1.5">
+                    <path d="M3.275 15.296C2.425 14.192 2 13.639 2 12c0-1.64.425-2.191 1.275-3.296C4.972 6.5 7.818 4 12 4s7.028 2.5 8.725 4.704C21.575 9.81 22 10.361 22 12c0 1.64-.425 2.191-1.275 3.296C19.028 17.5 16.182 20 12 20s-7.028-2.5-8.725-4.704Z" />
+                    <path d="M15 12a3 3 0 1 1-6 0a3 3 0 0 1 6 0Z" />
+                  </g>
+                </svg>
+              </button>
             </div>
           </div>
 
-          <!-- Login Button -->
-          <button type="submit"
-            class="btn-hover w-full bg-white text-purple-600 font-bold py-3 px-4 rounded-xl hover:bg-white/90 focus:outline-none focus:ring-2 focus:ring-white/50 transition-all duration-300">
-            <span class="flex items-center justify-center">
-              <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                  d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1" />
-              </svg>
+          <div id="error-message" class="selinggo-callout selinggo-callout--danger hidden" role="alert"></div>
+
+          <button type="submit" class="button button--primary button--block button--lg">
+            <span class="auth-submit-inner">
               Masuk
+              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+                <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 12h16m0 0l-6-6m6 6l-6 6" />
+              </svg>
             </span>
           </button>
-
-          <!-- Error Message -->
-          <p id="error-message" class="text-red-300 text-center text-sm mt-4 hidden"></p>
         </form>
 
-        <!-- Register Link -->
-        <div class="mt-6 text-center">
-          <p class="text-white/70 text-sm">
-            <!-- Belum punya akun admin? 
-              <a href="register.html" class="text-white font-semibold hover:text-white/80 transition-colors">
-                Daftar Sekarang
-              </a> -->
-          </p>
-        </div>
-      </div>
-
-      <!-- Footer -->
-      <div class="text-center mt-8 fade-in">
-        <p class="text-white/60 text-xs">
-          <!-- © 2025 Selinggonet. Semua hak dilindungi. -->
+        <p class="text-center text-xs text-muted-foreground">
           &copy; <span id="current-year"></span> Selinggonet. Semua hak dilindungi.
         </p>
       </div>
-    </div>
+    </section>
 
-    <!-- Background Decoration -->
-    <div class="fixed inset-0 overflow-hidden pointer-events-none">
-      <div class="absolute -top-40 -right-40 w-80 h-80 bg-white/10 rounded-full blur-3xl"></div>
-      <div class="absolute -bottom-40 -left-40 w-80 h-80 bg-white/10 rounded-full blur-3xl"></div>
-      <div
-        class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-white/5 rounded-full blur-3xl">
+    <aside class="auth__aside">
+      <div class="auth__brand">
+        <span class="auth__brand-mark">
+          <img src="assets/sn-blue.png" alt="Selinggonet" class="auth-aside-logo" />
+        </span>
+        <span class="auth__brand-text">
+          <span class="auth__brand-name">Selinggonet</span>
+        </span>
       </div>
-    </div>
-  </div>
+      <div class="auth__pitch">
+        <h2 class="auth__pitch-title">Kelola ISP <span>lebih mudah.</span></h2>
+        <p class="auth__pitch-lede app-tagline">
+          Pelanggan, tagihan, pembayaran, dan laporan keuangan — seluruh operasional ISP terpantau dari satu dashboard yang tenang dan modern.
+        </p>
+      </div>
+    </aside>
+  </main>
+
+  <script type="module" src="https://cdn.jsdelivr.net/npm/@stisla/vanilla@3/dist/stisla.js"></script>
+  <script src="assets/stisla/js/theme.js"></script>
+  <script>
+    document.getElementById('current-year').textContent = new Date().getFullYear();
+    document.addEventListener('click', function (event) {
+      var toggle = event.target.closest('[data-password-toggle]');
+      if (!toggle) return;
+      var input = document.getElementById(toggle.getAttribute('aria-controls'));
+      if (!input) return;
+      var reveal = input.type === 'password';
+      input.type = reveal ? 'text' : 'password';
+      toggle.setAttribute('aria-pressed', String(reveal));
+    });
+  </script>
 
   <script type="module" src="supabase-client.js"></script>
   <script type="module" src="apply-settings.js"></script>
-  <script type="module" src="login.js"></script>
-  <script src="pwa-installer.js"></script>
-  <script>
-    document.getElementById('current-year').textContent = new Date().getFullYear();
-  </script>
+  <script type="module" src="login.js?v=1.7.7"></script>
+  <script src="pwa-installer.js?v=1.7.7"></script>
 </body>
 
 </html>

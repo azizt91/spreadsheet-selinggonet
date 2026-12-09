@@ -1,4 +1,4 @@
-// paket.js - Package Management with CRUD
+// paket.js - Package Management with CRUD (Stisla v3 Meridian UI, Supabase untouched)
 import { supabase } from './supabase-client.js';
 import { requireRole } from './auth.js';
 
@@ -17,6 +17,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     const clearSearchBtn = document.getElementById('clear-search-btn');
     const packageForm = document.getElementById('package-form');
     const formTitle = document.getElementById('form-title');
+    const formHeading = document.getElementById('form-heading');
     const saveBtnText = document.getElementById('save-btn-text');
     const backToPelangganBtn = document.getElementById('back-to-pelanggan');
 
@@ -26,9 +27,9 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     // Event Listeners
     function initializeEventListeners() {
-        // Back buttons
-        backToPelangganBtn?.addEventListener('click', () => window.location.href = 'pelanggan.html');
-        document.getElementById('back-from-form')?.addEventListener('click', () => {
+        backToPelangganBtn?.addEventListener('click', () => (window.location.href = 'pelanggan.html'));
+        document.getElementById('back-from-form')?.addEventListener('click', (e) => {
+            e.preventDefault();
             if (confirm('Yakin ingin kembali? Perubahan yang belum disimpan akan hilang.')) {
                 switchView('list');
             }
@@ -39,19 +40,17 @@ document.addEventListener('DOMContentLoaded', async () => {
             }
         });
 
-        // Add package button
         document.getElementById('add-package-btn')?.addEventListener('click', () => {
             currentEditingPackageId = null;
             formTitle.textContent = 'Tambah Paket';
+            if (formHeading) formHeading.textContent = 'Tambah Paket Internet';
             saveBtnText.textContent = 'Simpan';
             packageForm.reset();
             switchView('form');
         });
 
-        // Form submit
         packageForm.addEventListener('submit', handleSubmit);
 
-        // Search functionality
         searchInput.addEventListener('input', handleSearch);
         clearSearchBtn.addEventListener('click', () => {
             searchInput.value = '';
@@ -60,32 +59,29 @@ document.addEventListener('DOMContentLoaded', async () => {
             renderPackages();
         });
 
-        // Event delegation for edit/delete buttons
         packageList.addEventListener('click', (e) => {
             const editBtn = e.target.closest('.edit-package-btn');
             const deleteBtn = e.target.closest('.delete-package-btn');
 
             if (editBtn) {
-                const packageId = parseInt(editBtn.dataset.packageId);
+                const packageId = parseInt(editBtn.dataset.packageId, 10);
                 handleEdit(packageId);
             } else if (deleteBtn) {
-                const packageId = parseInt(deleteBtn.dataset.packageId);
+                const packageId = parseInt(deleteBtn.dataset.packageId, 10);
                 handleDelete(packageId);
             }
         });
     }
 
-    // View Management
     function switchView(viewName) {
-        Object.values(views).forEach(view => view.classList.add('hidden'));
+        Object.values(views).forEach((view) => view.classList.add('hidden'));
         if (views[viewName]) views[viewName].classList.remove('hidden');
         window.scrollTo(0, 0);
     }
 
-    // Fetch Packages
     async function fetchPackages() {
         showSkeletonLoading();
-        
+
         try {
             const { data, error } = await supabase
                 .from('packages')
@@ -103,26 +99,27 @@ document.addEventListener('DOMContentLoaded', async () => {
         }
     }
 
-    // Render Packages
     function renderPackages() {
         if (filteredPackages.length === 0) {
             packageList.innerHTML = `
-                <div class="flex flex-col items-center justify-center py-16 px-4">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="64px" height="64px" fill="#d1d5db" viewBox="0 0 256 256">
-                        <path d="M224,48H32A16,16,0,0,0,16,64V192a16,16,0,0,0,16,16H224a16,16,0,0,0,16-16V64A16,16,0,0,0,224,48Zm0,144H32V64H224V192ZM176,88a8,8,0,0,1-8,8H88a8,8,0,0,1,0-16h80A8,8,0,0,1,176,88Zm0,40a8,8,0,0,1-8,8H88a8,8,0,0,1,0-16h80A8,8,0,0,1,176,128Z"></path>
-                    </svg>
-                    <p class="text-gray-500 mt-4 text-center">
-                        ${searchInput.value ? 'Paket tidak ditemukan' : 'Belum ada paket. Tambah paket baru!'}
-                    </p>
+                <div class="col-span-12">
+                    <div class="card">
+                        <div class="card__body selinggo-empty">
+                            <span class="icon-box icon-box--neutral icon-box--lg">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="currentColor" d="M8.422 20.618C10.178 21.54 11.056 22 12 22V12L2.638 7.073l-.04.067C2 8.154 2 9.417 2 11.942v.117c0 2.524 0 3.787.597 4.801c.598 1.015 1.674 1.58 3.825 2.709z"/><path fill="currentColor" d="m17.577 4.432l-2-1.05C13.822 2.461 12.944 2 12 2c-.945 0-1.822.46-3.578 1.382l-2 1.05C4.318 5.536 3.242 6.1 2.638 7.072L12 12l9.362-4.927c-.606-.973-1.68-1.537-3.785-2.641" opacity=".7"/></svg>
+                            </span>
+                            <h3 class="selinggo-empty__title">${searchInput.value ? 'Paket tidak ditemukan' : 'Belum ada paket internet'}</h3>
+                            <p class="selinggo-empty__desc">${searchInput.value ? 'Coba kata kunci pencarian lain.' : 'Klik "Tambah Paket" untuk membuat paket langganan baru.'}</p>
+                        </div>
+                    </div>
                 </div>
             `;
             return;
         }
 
-        packageList.innerHTML = filteredPackages.map(pkg => createPackageCard(pkg)).join('');
+        packageList.innerHTML = filteredPackages.map((pkg) => createPackageCard(pkg)).join('');
     }
 
-    // Create Package Card
     function createPackageCard(pkg) {
         const formatter = new Intl.NumberFormat('id-ID', {
             style: 'currency',
@@ -131,67 +128,63 @@ document.addEventListener('DOMContentLoaded', async () => {
         });
 
         return `
-            <div class="bg-white rounded-xl shadow-sm p-4 mx-4 mb-3 hover:shadow-md transition-shadow">
-                <div class="flex items-start justify-between">
-                    <div class="flex-1">
-                        <div class="flex items-center gap-2 mb-1">
-                            <h3 class="text-[#110e1b] text-lg font-bold">${pkg.package_name}</h3>
-                            <span class="inline-flex items-center bg-gray-100 text-gray-700 px-2 py-0.5 rounded text-xs font-semibold">ID: ${pkg.id}</span>
-                        </div>
-                        <div class="flex items-center gap-2 mb-2">
-                            <span class="inline-flex items-center gap-1 bg-purple-100 text-purple-700 px-3 py-1 rounded-full text-xs font-semibold">
-                                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="currentColor" viewBox="0 0 256 256">
-                                    <path d="M247.31,124.76c-.35-.79-8.82-19.58-27.65-38.41C194.57,61.26,162.88,48,128,48S61.43,61.26,36.34,86.35C17.51,105.18,9,124,8.69,124.76a8,8,0,0,0,0,6.5c.35.79,8.82,19.57,27.65,38.4C61.43,194.74,93.12,208,128,208s66.57-13.26,91.66-38.34c18.83-18.83,27.3-37.61,27.65-38.4A8,8,0,0,0,247.31,124.76ZM128,192c-30.78,0-57.67-11.19-79.93-33.25A133.47,133.47,0,0,1,25,128,133.33,133.33,0,0,1,48.07,97.25C70.33,75.19,97.22,64,128,64s57.67,11.19,79.93,33.25A133.46,133.46,0,0,1,231.05,128C223.84,141.46,192.43,192,128,192Zm0-112a48,48,0,1,0,48,48A48.05,48.05,0,0,0,128,80Zm0,80a32,32,0,1,1,32-32A32,32,0,0,1,128,160Z"></path>
-                                </svg>
-                                ${pkg.speed_mbps} Mbps
+            <div class="col-span-12 sm:col-span-6 xl:col-span-4">
+                <div class="card card--stat">
+                    <div class="card__body">
+                        <div class="flex items-start justify-between gap-3">
+                            <span class="icon-box icon-box--primary icon-box--lg">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.5" d="M12 19h.01M8.21 15.89a6 6 0 0 1 7.58 0M5 12.55a11 11 0 0 1 14.08 0M1.42 9a16 16 0 0 1 21.16 0"/></svg>
                             </span>
+                            <div class="flex items-center gap-1">
+                                <span class="badge badge--soft badge--neutral">ID #${pkg.id}</span>
+                                <span class="badge badge--soft badge--primary">${pkg.speed_mbps} Mbps</span>
+                            </div>
                         </div>
-                        <p class="text-[#110e1b] text-2xl font-bold text-green-600">${formatter.format(pkg.price)}</p>
-                        ${pkg.description ? `<p class="text-sm text-gray-600 mt-2">${pkg.description}</p>` : ''}
-                    </div>
-                    <div class="flex gap-2 ml-4">
-                        <button class="edit-package-btn flex items-center justify-center w-10 h-10 rounded-full bg-blue-100 text-blue-600 hover:bg-blue-200 transition-colors" data-package-id="${pkg.id}">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="20px" height="20px" fill="currentColor" viewBox="0 0 256 256">
-                                <path d="M227.31,73.37,182.63,28.69a16,16,0,0,0-22.63,0L36.69,152A15.86,15.86,0,0,0,32,163.31V208a16,16,0,0,0,16,16H92.69A15.86,15.86,0,0,0,104,219.31L227.31,96A16,16,0,0,0,227.31,73.37ZM92.69,208H48V163.31l88-88L180.69,120ZM192,108.69,147.31,64l24-24L216,84.69Z"></path>
-                            </svg>
-                        </button>
-                        <button class="delete-package-btn flex items-center justify-center w-10 h-10 rounded-full bg-red-100 text-red-600 hover:bg-red-200 transition-colors" data-package-id="${pkg.id}">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="20px" height="20px" fill="currentColor" viewBox="0 0 256 256">
-                                <path d="M216,48H176V40a24,24,0,0,0-24-24H104A24,24,0,0,0,80,40v8H40a8,8,0,0,0,0,16h8V208a16,16,0,0,0,16,16H192a16,16,0,0,0,16-16V64h8a8,8,0,0,0,0-16ZM96,40a8,8,0,0,1,8-8h48a8,8,0,0,1,8,8v8H96Zm96,168H64V64H192ZM112,104v64a8,8,0,0,1-16,0V104a8,8,0,0,1,16,0Zm48,0v64a8,8,0,0,1-16,0V104a8,8,0,0,1,16,0Z"></path>
-                            </svg>
-                        </button>
+
+                        <div class="stat">
+                            <div class="text-base font-semibold">${pkg.package_name}</div>
+                            <div class="stat__value--currency" style="color: var(--color-success);">${formatter.format(pkg.price)}<span class="text-xs font-normal text-muted-foreground"> /bln</span></div>
+                            ${pkg.description ? `<p class="text-xs text-muted-foreground mt-1">${pkg.description}</p>` : ''}
+                        </div>
+
+                        <div class="stat-card-footer">
+                            <span>Kecepatan ${pkg.speed_mbps} Mbps</span>
+                            <div class="flex items-center gap-1">
+                                <button type="button" class="edit-package-btn button button--soft button--primary button--sm" data-package-id="${pkg.id}">Edit</button>
+                                <button type="button" class="delete-package-btn button button--soft button--danger button--sm" data-package-id="${pkg.id}">Hapus</button>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
         `;
     }
 
-    // Handle Search
     function handleSearch() {
         const query = searchInput.value.toLowerCase().trim();
-        
+
         if (query) {
             clearSearchBtn.classList.remove('hidden');
-            filteredPackages = allPackages.filter(pkg => 
-                pkg.package_name.toLowerCase().includes(query) ||
-                (pkg.description && pkg.description.toLowerCase().includes(query))
+            filteredPackages = allPackages.filter(
+                (pkg) =>
+                    pkg.package_name.toLowerCase().includes(query) ||
+                    (pkg.description && pkg.description.toLowerCase().includes(query))
             );
         } else {
             clearSearchBtn.classList.add('hidden');
             filteredPackages = [...allPackages];
         }
-        
+
         renderPackages();
     }
 
-    // Handle Submit
     async function handleSubmit(e) {
         e.preventDefault();
-        
+
         const packageData = {
             package_name: document.getElementById('package-name').value.trim(),
             price: parseFloat(document.getElementById('package-price').value),
-            speed_mbps: parseInt(document.getElementById('package-speed').value),
+            speed_mbps: parseInt(document.getElementById('package-speed').value, 10),
             description: document.getElementById('package-description').value.trim() || null
         };
 
@@ -201,7 +194,6 @@ document.addEventListener('DOMContentLoaded', async () => {
 
         try {
             if (currentEditingPackageId) {
-                // Update existing package
                 const { error } = await supabase
                     .from('packages')
                     .update(packageData)
@@ -210,7 +202,6 @@ document.addEventListener('DOMContentLoaded', async () => {
                 if (error) throw error;
                 showSuccess('Paket berhasil diperbarui');
             } else {
-                // Create new package
                 const { error } = await supabase
                     .from('packages')
                     .insert([packageData]);
@@ -230,13 +221,13 @@ document.addEventListener('DOMContentLoaded', async () => {
         }
     }
 
-    // Handle Edit
     function handleEdit(packageId) {
-        const pkg = allPackages.find(p => p.id === packageId);
+        const pkg = allPackages.find((p) => p.id === packageId);
         if (!pkg) return;
 
         currentEditingPackageId = packageId;
         formTitle.textContent = 'Edit Paket';
+        if (formHeading) formHeading.textContent = `Edit Paket: ${pkg.package_name}`;
         saveBtnText.textContent = 'Perbarui';
 
         document.getElementById('package-name').value = pkg.package_name;
@@ -247,9 +238,8 @@ document.addEventListener('DOMContentLoaded', async () => {
         switchView('form');
     }
 
-    // Handle Delete
     async function handleDelete(packageId) {
-        const pkg = allPackages.find(p => p.id === packageId);
+        const pkg = allPackages.find((p) => p.id === packageId);
         if (!pkg) return;
 
         if (!confirm(`Yakin ingin menghapus paket "${pkg.package_name}"?\n\nPeringatan: Pelanggan yang menggunakan paket ini akan terpengaruh.`)) {
@@ -272,27 +262,23 @@ document.addEventListener('DOMContentLoaded', async () => {
         }
     }
 
-    // Skeleton Loading
     function showSkeletonLoading() {
         packageList.innerHTML = Array(3).fill(0).map(() => `
-            <div class="bg-white rounded-xl shadow-sm p-4 mx-4 mb-3 animate-pulse">
-                <div class="flex items-start justify-between">
-                    <div class="flex-1">
-                        <div class="h-6 bg-gray-200 rounded w-48 mb-2"></div>
-                        <div class="h-4 bg-gray-200 rounded w-24 mb-2"></div>
-                        <div class="h-8 bg-gray-200 rounded w-32 mb-2"></div>
-                        <div class="h-4 bg-gray-200 rounded w-full"></div>
-                    </div>
-                    <div class="flex gap-2 ml-4">
-                        <div class="w-10 h-10 bg-gray-200 rounded-full"></div>
-                        <div class="w-10 h-10 bg-gray-200 rounded-full"></div>
+            <div class="col-span-12 sm:col-span-6 xl:col-span-4">
+                <div class="card card--stat">
+                    <div class="card__body">
+                        <div class="flex justify-between items-center">
+                            <div class="selinggo-skeleton selinggo-skeleton--circle" style="width: 2.75rem; height: 2.75rem;"></div>
+                            <div class="selinggo-skeleton" style="width: 5rem; height: 1.5rem;"></div>
+                        </div>
+                        <div class="selinggo-skeleton" style="width: 60%; height: 1.25rem;"></div>
+                        <div class="selinggo-skeleton" style="width: 45%; height: 1.75rem;"></div>
                     </div>
                 </div>
             </div>
         `).join('');
     }
 
-    // Notification Functions
     function showSuccess(message) {
         alert('✓ ' + message);
     }

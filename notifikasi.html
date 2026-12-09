@@ -1,58 +1,202 @@
-<!DOCTYPE html>
-<html lang="id">
+<!doctype html>
+<html lang="id" data-theme="light">
 
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Notifikasi - Selinggonet</title>
-    <link rel="manifest" href="manifest.json">
-    <link rel="icon" type="image/png" href="assets/logo_192x192.png">
-    <link rel="stylesheet"
-<link rel="stylesheet" href="assets/css/fonts.css">
-    <link rel="stylesheet" href="assets/css/main.css">
-    <style>
-        .notification-item:hover {
-            transform: translateX(4px);
-            background-color: #f0f5ff;
-        }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Notifikasi - Selinggonet</title>
+  <meta name="theme-color" content="#5324e0" />
+  <link rel="icon" type="image/png" sizes="512x512" href="assets/logo_512x512.png" />
+  <link rel="apple-touch-icon" sizes="192x192" href="assets/logo_192x192.png" />
+  <link rel="manifest" href="manifest.json" />
+  <script>
+    (function () {
+      var t = localStorage.getItem('stisla-theme');
+      if (t === 'dark' || t === 'light') document.documentElement.dataset.theme = t;
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" />
+  <link rel="stylesheet" href="assets/stisla/css/style.css" />
+  <link rel="stylesheet" href="assets/stisla/css/admin-overrides.css" />
 </head>
 
-<body class="bg-gray-50">
-    <div class="relative flex h-screen w-full flex-col bg-[#f9f8fb] group/design-root overflow-x-hidden"
-        style='font-family: Manrope, "Noto Sans", sans-serif;'>
-        <header class="flex items-center bg-white/95 backdrop-blur-sm p-4 justify-between shadow-md z-10">
-            <a href="dashboard.html" class="text-gray-600 hover:text-gray-900">
-                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor"
-                    viewBox="0 0 256 256">
-                    <path
-                        d="M224,128a8,8,0,0,1-8,8H59.31l58.35,58.34a8,8,0,0,1-11.32,11.32l-72-72a8,8,0,0,1,0-11.32l72-72a8,8,0,0,1,11.32,11.32L59.31,120H216A8,8,0,0,1,224,128Z">
-                    </path>
-                </svg>
+<body>
+  <div class="app-shell" data-stisla-app-shell data-stisla-app-shell-auto-collapse="true">
+    <aside class="sidebar sidebar--lg sidebar--app" data-stisla-sidebar>
+      <header class="sidebar__header">
+        <a class="sidebar__brand" href="dashboard.html">
+          <img src="assets/sn-blue.png" alt="Selinggonet" class="sidebar__brand-logo" />
+          <span>Selinggonet</span>
+        </a>
+      </header>
+      <div class="sidebar__content">
+        <nav class="sidebar__menu" aria-label="Navigasi Admin">
+          <div class="sidebar__group">
+            <span class="sidebar__group-title">Utama</span>
+            <ul class="sidebar__list">
+              <li class="sidebar__item">
+                <a class="sidebar__button" href="dashboard.html">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2 6.5c0-2.121 0-3.182.659-3.841S4.379 2 6.5 2s3.182 0 3.841.659S11 4.379 11 6.5s0 3.182-.659 3.841S8.621 11 6.5 11s-3.182 0-3.841-.659S2 8.621 2 6.5m11 11c0-2.121 0-3.182.659-3.841S15.379 13 17.5 13s3.182 0 3.841.659S22 15.379 22 17.5s0 3.182-.659 3.841S19.621 22 17.5 22s-3.182 0-3.841-.659S13 19.621 13 17.5" opacity=".5"/><path fill="currentColor" d="M2 17.5c0-2.121 0-3.182.659-3.841S4.379 13 6.5 13s3.182 0 3.841.659S11 15.379 11 17.5s0 3.182-.659 3.841S8.621 22 6.5 22s-3.182 0-3.841-.659S2 19.621 2 17.5m11-11c0-2.121 0-3.182.659-3.841S15.379 2 17.5 2s3.182 0 3.841.659S22 4.379 22 6.5s0 3.182-.659 3.841S19.621 11 17.5 11s-3.182 0-3.841-.659S13 8.621 13 6.5"/></svg>
+                  <span>Dashboard</span>
+                </a>
+              </li>
+              <li class="sidebar__item">
+                <a class="sidebar__button" href="pelanggan.html">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true"><circle cx="15" cy="6" r="3" fill="currentColor" opacity=".4"/><ellipse cx="16" cy="17" fill="currentColor" opacity=".4" rx="5" ry="3"/><circle cx="9.001" cy="6" r="4" fill="currentColor"/><ellipse cx="9.001" cy="17.001" fill="currentColor" rx="7" ry="4"/></svg>
+                  <span>Pelanggan</span>
+                </a>
+              </li>
+              <li class="sidebar__item">
+                <a class="sidebar__button" href="tagihan.html">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 10c0-3.771 0-5.657 1.172-6.828S7.229 2 11 2h2c3.771 0 5.657 0 6.828 1.172S21 6.229 21 10v4c0 3.771 0 5.657-1.172 6.828S16.771 22 13 22h-2c-3.771 0-5.657 0-6.828-1.172S3 17.771 3 14z" opacity=".5"/><path fill="currentColor" d="M7.25 8A.75.75 0 0 1 8 7.25h8a.75.75 0 0 1 0 1.5H8A.75.75 0 0 1 7.25 8m0 4a.75.75 0 0 1 .75-.75h8a.75.75 0 0 1 0 1.5H8a.75.75 0 0 1-.75-.75m0 4a.75.75 0 0 1 .75-.75h5a.75.75 0 0 1 0 1.5H8a.75.75 0 0 1-.75-.75"/></svg>
+                  <span>Tagihan</span>
+                </a>
+              </li>
+              <li class="sidebar__item">
+                <a class="sidebar__button" href="pengeluaran.html">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2 12c0-4.714 0-7.071 1.464-8.536C4.93 2 7.286 2 12 2s7.071 0 8.535 1.464C22 4.93 22 7.286 22 12s0 7.071-1.465 8.535C19.072 22 16.714 22 12 22s-7.071 0-8.536-1.465C2 19.072 2 16.714 2 12" opacity=".5"/><path fill="currentColor" d="M12.75 6a.75.75 0 0 0-1.5 0v.317c-1.63.292-3 1.517-3 3.183c0 1.917 1.813 3.25 3.75 3.25c1.377 0 2.25.906 2.25 1.75s-.873 1.75-2.25 1.75c-1.376 0-2.25-.906-2.25-1.75a.75.75 0 0 0-1.5 0c0 1.666 1.37 2.891 3 3.183V18a.75.75 0 0 0 1.5 0v-.317c1.63-.292 3-1.517 3-3.183c0-1.917-1.813-3.25-3.75-3.25c-1.376 0-2.25-.906-2.25-1.75s.874-1.75 2.25-1.75s2.25.906 2.25 1.75a.75.75 0 0 0 1.5 0c0-1.666-1.37-2.891-3-3.183z"/></svg>
+                  <span>Pengeluaran</span>
+                </a>
+              </li>
+            </ul>
+          </div>
+          <div class="sidebar__group">
+            <span class="sidebar__group-title">Layanan &amp; Laporan</span>
+            <ul class="sidebar__list">
+              <li class="sidebar__item">
+                <a class="sidebar__button" href="laporan.html">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3.293 9.293C3 9.586 3 10.057 3 11v6c0 .943 0 1.414.293 1.707S4.057 19 5 19s1.414 0 1.707-.293S7 17.943 7 17v-6c0-.943 0-1.414-.293-1.707S5.943 9 5 9s-1.414 0-1.707.293"/><path fill="currentColor" d="M17.293 2.293C17 2.586 17 3.057 17 4v13c0 .943 0 1.414.293 1.707S18.057 19 19 19s1.414 0 1.707-.293S21 17.943 21 17V4c0-.943 0-1.414-.293-1.707S19.943 2 19 2s-1.414 0-1.707.293" opacity=".4"/><path fill="currentColor" d="M10 7c0-.943 0-1.414.293-1.707S11.057 5 12 5s1.414 0 1.707.293S14 6.057 14 7v10c0 .943 0 1.414-.293 1.707S12.943 19 12 19s-1.414 0-1.707-.293S10 17.943 10 17z" opacity=".7"/><path fill="currentColor" d="M3 21.25a.75.75 0 0 0 0 1.5h18a.75.75 0 0 0 0-1.5z"/></svg>
+                  <span>Laporan</span>
+                </a>
+              </li>
+              <li class="sidebar__item">
+                <a class="sidebar__button" href="paket.html">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8.422 20.618C10.178 21.54 11.056 22 12 22V12L2.638 7.073l-.04.067C2 8.154 2 9.417 2 11.942v.117c0 2.524 0 3.787.597 4.801c.598 1.015 1.674 1.58 3.825 2.709z"/><path fill="currentColor" d="m17.577 4.432l-2-1.05C13.822 2.461 12.944 2 12 2c-.945 0-1.822.46-3.578 1.382l-2 1.05C4.318 5.536 3.242 6.1 2.638 7.072L12 12l9.362-4.927c-.606-.973-1.68-1.537-3.785-2.641" opacity=".7"/><path fill="currentColor" d="m21.403 7.14l-.041-.067L12 12v10c.944 0 1.822-.46 3.578-1.382l2-1.05c2.151-1.129 3.227-1.693 3.825-2.708c.597-1.014.597-2.277.597-4.8v-.117c0-2.525 0-3.788-.597-4.802" opacity=".5"/></svg>
+                  <span>Paket Internet</span>
+                </a>
+              </li>
+              <li class="sidebar__item">
+                <a class="sidebar__button" href="payment-methods.html">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2 12c0-3.771 0-5.657 1.172-6.828S6.229 4 10 4h4c3.771 0 5.657 0 6.828 1.172S22 8.229 22 12s0 5.657-1.172 6.828S17.771 20 14 20h-4c-3.771 0-5.657 0-6.828-1.172S2 15.771 2 12" opacity=".5"/><path fill="currentColor" d="M2 10h20V8.5H2zm4 6.75a.75.75 0 0 1 .75-.75h3.5a.75.75 0 0 1 0 1.5h-3.5a.75.75 0 0 1-.75-.75"/></svg>
+                  <span>Metode Pembayaran</span>
+                </a>
+              </li>
+            </ul>
+          </div>
+          <div class="sidebar__group">
+            <span class="sidebar__group-title">Sistem</span>
+            <ul class="sidebar__list">
+              <li class="sidebar__item">
+                <a class="sidebar__button" href="app-settings.html">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M14.279 2.152C13.909 2 13.439 2 12.5 2s-1.408 0-1.779.152a2 2 0 0 0-1.09 1.083c-.094.223-.13.484-.145.863a1.62 1.62 0 0 1-.796 1.353a1.64 1.64 0 0 1-1.579.008c-.338-.178-.583-.276-.825-.308a2.03 2.03 0 0 0-1.49.396c-.318.242-.553.646-1.022 1.453c-.47.807-.704 1.21-.757 1.605c-.07.526.074 1.058.4 1.479c.148.192.357.353.68.555c.477.297.783.803.783 1.361s-.306 1.064-.782 1.36c-.324.203-.533.364-.682.556a2 2 0 0 0-.399 1.479c.053.394.287.798.757 1.605s.704 1.21 1.022 1.453c.424.323.96.465 1.49.396c.242-.032.487-.13.825-.308a1.64 1.64 0 0 1 1.58.008c.486.28.774.795.795 1.353c.015.38.051.64.145.863c.204.49.596.88 1.09 1.083c.37.152.84.152 1.779.152s1.409 0 1.779-.152a2 2 0 0 0 1.09-1.083c.094-.223.13-.483.145-.863c.02-.558.309-1.074.796-1.353a1.64 1.64 0 0 1 1.579-.008c.338.178.583.276.825.308c.53.07 1.066-.073 1.49-.396c.318-.242.553-.646 1.022-1.453c.47-.807.704-1.21.757-1.605a2 2 0 0 0-.4-1.479c-.148-.192-.357-.353-.68-.555c-.477-.297-.783-.803-.783-1.361s.306-1.064.782-1.36c.324-.203.533-.364.682-.556a2 2 0 0 0 .399-1.479c-.053-.394-.287-.798-.757-1.605s-.704-1.21-1.022-1.453a2.03 2.03 0 0 0-1.49-.396c-.242.032-.487.13-.825.308a1.64 1.64 0 0 1-1.58-.008a1.62 1.62 0 0 1-.795-1.353c-.015-.38-.051-.64-.145-.863a2 2 0 0 0-1.09-1.083" clip-rule="evenodd" opacity=".5"/><path fill="currentColor" d="M15.523 12c0 1.657-1.354 3-3.023 3s-3.023-1.343-3.023-3S10.83 9 12.5 9s3.023 1.343 3.023 3"/></svg>
+                  <span>Pengaturan</span>
+                </a>
+              </li>
+              <li class="sidebar__item">
+                <a class="sidebar__button" href="profile.html">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M22 12c0 5.523-4.477 10-10 10S2 17.523 2 12S6.477 2 12 2s10 4.477 10 10" opacity=".5"/><path fill="currentColor" d="M16.807 19.011A8.46 8.46 0 0 1 12 20.5a8.46 8.46 0 0 1-4.807-1.489c-.604-.415-.862-1.205-.51-1.848C7.41 15.83 8.91 15 12 15s4.59.83 5.318 2.163c.35.643.093 1.433-.511 1.848M12 12a3 3 0 1 0 0-6a3 3 0 0 0 0 6"/></svg>
+                  <span>Profil Admin</span>
+                </a>
+              </li>
+              <li class="sidebar__item">
+                <button type="button" class="sidebar__button" id="sidebar-logout-btn">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16 2h-1c-2.829 0-4.242 0-5.121.879S9 5.172 9 8v8c0 2.829 0 4.243.879 5.122c.878.878 2.292.878 5.119.878H16c2.828 0 4.242 0 5.121-.879C22 20.243 22 18.828 22 16V8c0-2.828 0-4.243-.879-5.121S18.828 2 16 2" opacity=".5"/><path fill="currentColor" fill-rule="evenodd" d="M15.75 12a.75.75 0 0 0-.75-.75H4.027l1.961-1.68a.75.75 0 1 0-.976-1.14l-3.5 3a.75.75 0 0 0 0 1.14l3.5 3a.75.75 0 1 0 .976-1.14l-1.96-1.68H15a.75.75 0 0 0 .75-.75" clip-rule="evenodd"/></svg>
+                  <span>Keluar</span>
+                </button>
+              </li>
+            </ul>
+          </div>
+        </nav>
+      </div>
+      <footer class="sidebar__footer">
+        <div class="copyright">
+          <hr class="separator my-3" style="--separator-color: var(--sidebar-submenu-border-color)" />
+          <p class="text-xs text-muted-foreground">Selinggonet ISP · Panel Admin</p>
+        </div>
+      </footer>
+    </aside>
+
+    <main class="app-shell__main">
+      <header class="navbar">
+        <button type="button" class="button button--ghost button--neutral button--icon-only button--flush-start" data-stisla-app-shell-toggle="auto" aria-label="Toggle sidebar">
+          <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.5" d="M20 7H4m16 5H4m16 5H4"/></svg>
+        </button>
+
+        <div class="ms-auto">
+          <div class="flex items-center gap-1">
+            <a href="notifikasi.html" id="notification-bell" class="button button--ghost button--neutral button--icon-only" aria-label="Notifikasi">
+              <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.5"><path d="M18.75 9.71v-.705C18.75 5.136 15.726 2 12 2S5.25 5.136 5.25 9.005v.705a4.4 4.4 0 0 1-.692 2.375L3.45 13.81c-1.011 1.575-.239 3.716 1.52 4.214a25.8 25.8 0 0 0 14.06 0c1.759-.498 2.531-2.639 1.52-4.213l-1.108-1.725a4.4 4.4 0 0 1-.693-2.375Z"/><path stroke-linecap="round" d="M7.5 19c.655 1.748 2.422 3 4.5 3s3.845-1.252 4.5-3"/></g></svg>
+              <span id="notification-badge" class="hidden"></span>
             </a>
-            <h2 class="text-lg font-bold text-center flex-1">Pusat Notifikasi</h2>
-            <div class="w-6"></div>
-        </header>
-
-        <main class="flex-1 overflow-y-auto p-4 pb-24">
-            <div id="notification-list" class="space-y-3">
+            <button type="button" class="button button--ghost button--neutral button--icon-only" data-theme-toggle aria-label="Ubah tema">
+              <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="m21.067 11.857l-.642-.388zm-8.924-8.924l-.388-.642zM21.25 12A9.25 9.25 0 0 1 12 21.25v1.5c5.937 0 10.75-4.813 10.75-10.75zM12 21.25A9.25 9.25 0 0 1 2.75 12h-1.5c0 5.937 4.813 10.75 10.75 10.75zM2.75 12A9.25 9.25 0 0 1 12 2.75v-1.5C6.063 1.25 1.25 6.063 1.25 12zm12.75 2.25A5.75 5.75 0 0 1 9.75 8.5h-1.5a7.25 7.25 0 0 0 7.25 7.25zm4.925-2.781A5.75 5.75 0 0 1 15.5 14.25v1.5a7.25 7.25 0 0 0 6.21-3.505zM9.75 8.5a5.75 5.75 0 0 1 2.781-4.925l-.776-1.284A7.25 7.25 0 0 0 8.25 8.5zM12 2.75a.38.38 0 0 1-.268-.118a.3.3 0 0 1-.082-.155c-.004-.031-.002-.121.105-.186l.776 1.284c.503-.304.665-.861.606-1.299c-.062-.455-.42-1.026-1.137-1.026zm9.71 9.495c-.066.107-.156.109-.187.105a.3.3 0 0 1-.155-.082a.38.38 0 0 1-.118-.268h1.5c0-.717-.571-1.075-1.026-1.137c-.438-.059-.995.103-1.299.606z"/></svg>
+            </button>
+            <div class="menu">
+              <button type="button" class="button button--ghost button--neutral flex items-center gap-2" data-stisla-menu-trigger="topbarUser" aria-haspopup="menu" aria-expanded="false" aria-controls="topbarUser">
+                <span class="hidden sm:inline font-medium" id="topbar-user-name">Admin</span>
+                <span class="avatar avatar--sm avatar--circle" id="user-avatar" data-stisla-avatar>
+                  <img class="avatar__image avatar__image--hidden" id="user-avatar-img" src="" alt="Avatar Admin" />
+                  <span class="avatar__fallback" id="user-avatar-fallback">A</span>
+                </span>
+                <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="m19 9l-7 6l-7-6"/></svg>
+              </button>
+              <div class="menu__popup w-48" id="topbarUser" data-stisla-menu role="menu" data-state="closed">
+                <div class="menu__group" role="group" aria-labelledby="topbarUserHead">
+                  <h3 class="menu__group-label" id="topbarUserHead">Admin</h3>
+                  <div class="menu__user-email" id="user-email">...</div>
+                  <a href="profile.html" class="menu__item" role="menuitem">Profil Admin</a>
+                  <a href="app-settings.html" class="menu__item" role="menuitem">Pengaturan Aplikasi</a>
+                </div>
+                <hr class="menu__separator" role="separator" />
+                <button type="button" id="dashboard-logout-btn" class="menu__item w-full text-left" role="menuitem">Keluar</button>
+              </div>
             </div>
-            <div class="flex gap-2 mt-6">
-                <button id="mark-all-read"
-                    class="flex-1 text-center text-sm text-blue-500 hover:text-blue-700 font-semibold py-2 px-4 rounded-lg border border-blue-200 hover:bg-blue-50 transition-colors">
-                    Tandai Semua Sudah Dibaca
-                </button>
-                <button id="clear-notifications"
-                    class="flex-1 text-center text-sm text-red-500 hover:text-red-700 font-semibold py-2 px-4 rounded-lg border border-red-200 hover:bg-red-50 transition-colors">
-                    Hapus Semua Notifikasi
-                </button>
-            </div>
-        </main>
+          </div>
+        </div>
+      </header>
 
-        <footer class="bg-white border-t z-50">
-        </footer>
-    </div>
-    <script type="module" src="notifikasi.js"></script>
+      <div class="page content">
+        <div class="content__container">
+          <header class="page__header">
+            <div class="page__headline">
+              <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                  <li class="breadcrumb__item"><a href="dashboard.html">Dashboard</a></li>
+                  <li class="breadcrumb__item" aria-current="page">Notifikasi</li>
+                </ol>
+              </nav>
+              <h1 class="page__title">Pusat Notifikasi</h1>
+              <p class="page__description">Pantau pemberitahuan pembayaran, pelanggan, dan aktivitas sistem.</p>
+            </div>
+            <div class="page__action">
+              <button type="button" id="mark-all-read" class="button button--soft button--primary">
+                <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="m4 12.9l3.143 3.6L15 7.5m5 .063l-8.572 9L11 16"/></svg>
+                Tandai Semua Dibaca
+              </button>
+              <button type="button" id="clear-notifications" class="button button--soft button--danger">
+                <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.5" d="M20.5 6h-17m15.333 2.5l-.46 6.9c-.177 2.654-.265 3.981-1.13 4.79c-.865.81-2.195.81-4.856.81h-.774c-2.66 0-3.99 0-4.856-.81c-.865-.809-.953-2.136-1.13-4.79l-.46-6.9M9.5 11l.5 5m4.5-5l-.5 5M6.5 6h.11a2 2 0 0 0 1.83-1.32l.034-.103l.097-.291c.083-.249.125-.373.18-.479a1.5 1.5 0 0 1 1.094-.788C9.962 3 10.093 3 10.355 3h3.29c.262 0 .393 0 .51.019a1.5 1.5 0 0 1 1.094.788c.055.106.097.23.18.479l.097.291A2 2 0 0 0 17.39 6h.11"/></svg>
+                Hapus Semua
+              </button>
+            </div>
+          </header>
+
+          <div class="page__body">
+            <section class="page__section">
+              <div id="notification-list" class="selinggo-list-stack"></div>
+            </section>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script type="module" src="https://cdn.jsdelivr.net/npm/@stisla/vanilla@3/dist/stisla.js"></script>
+  <script src="assets/stisla/js/app-shell.js"></script>
+  <script src="assets/stisla/js/theme.js"></script>
+  <script type="module" src="assets/stisla/js/admin-shell-init.js"></script>
+  <script type="module" src="notifikasi.js"></script>
 </body>
 
 </html>

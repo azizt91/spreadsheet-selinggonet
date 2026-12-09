@@ -180,17 +180,17 @@ export function initializeCSVImport(fetchDataCallback) {
         const headers = Object.keys(data[0]);
         const previewData = data.slice(0, 5); // Show first 5 rows
         
-        let tableHTML = '<thead class="bg-gray-50"><tr>';
+        let tableHTML = '<thead class="table__head--alt"><tr>';
         headers.forEach(header => {
-            tableHTML += `<th class="px-4 py-2 text-left text-xs font-semibold text-gray-700 border-b">${header}</th>`;
+            tableHTML += `<th scope="col">${header}</th>`;
         });
         tableHTML += '</tr></thead><tbody>';
         
-        previewData.forEach((row, index) => {
-            tableHTML += `<tr class="${index % 2 === 0 ? 'bg-white' : 'bg-gray-50'}">`;
+        previewData.forEach((row) => {
+            tableHTML += '<tr>';
             headers.forEach(header => {
                 const value = row[header] || '-';
-                tableHTML += `<td class="px-4 py-2 text-xs text-gray-600 border-b">${value}</td>`;
+                tableHTML += `<td class="text-xs">${value}</td>`;
             });
             tableHTML += '</tr>';
         });
