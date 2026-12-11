@@ -1,6 +1,7 @@
 // pengeluaran.js (Supabase Version - Stisla v3 Meridian UI, Supabase logic untouched)
 import { supabase } from './supabase-client.js';
 import { requireRole } from './auth.js';
+import { paginateArray, renderStislaPagination, DEFAULT_PAGE_SIZE } from './assets/stisla/js/pagination.js';
 
 document.addEventListener('DOMContentLoaded', async () => {
     try {
@@ -13,9 +14,12 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     let allData = [];
     let filteredData = [];
+    let currentPage = 1;
+    let pageSize = DEFAULT_PAGE_SIZE;
     let currentEditingId = null;
 
     const expenseList = document.getElementById('expense-list');
+    const expensePagination = document.getElementById('expense-pagination');
     const searchInput = document.getElementById('search-input');
     const clearSearchBtn = document.getElementById('clear-search-btn');
     const addExpenseBtn = document.getElementById('add-expense-btn');
@@ -40,10 +44,14 @@ document.addEventListener('DOMContentLoaded', async () => {
     await fetchData();
 
     function initializeEventListeners() {
-        searchInput.addEventListener('input', handleSearch);
+        searchInput.addEventListener('input', () => {
+            currentPage = 1;
+            handleSearch();
+        });
 
         clearSearchBtn.addEventListener('click', () => {
             searchInput.value = '';
+            currentPage = 1;
             handleSearch();
             searchInput.focus();
         });
@@ -83,6 +91,10 @@ document.addEventListener('DOMContentLoaded', async () => {
             updateFilterInfo(startDate, endDate);
         } catch (error) {
             console.error('Error fetching data:', error);
+            if (expensePagination) {
+                expensePagination.innerHTML = '';
+                expensePagination.classList.add('hidden');
+            }
             expenseList.innerHTML = `<div class="p-6"><div class="selinggo-callout selinggo-callout--danger">Gagal memuat data: ${error.message}</div></div>`;
         }
     }
@@ -96,6 +108,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             return;
         }
 
+        currentPage = 1;
         fetchData(startDate || null, endDate || null);
         filterModal.classList.add('hidden');
     }
@@ -103,6 +116,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     function handleResetFilter() {
         startDateInput.value = '';
         endDateInput.value = '';
+        currentPage = 1;
         fetchData();
         filterModal.classList.add('hidden');
     }
@@ -148,6 +162,10 @@ document.addEventListener('DOMContentLoaded', async () => {
         expenseList.innerHTML = '';
 
         if (filteredData.length === 0) {
+            if (expensePagination) {
+                expensePagination.innerHTML = '';
+                expensePagination.classList.add('hidden');
+            }
             const searchTerm = searchInput.value.trim();
             const message = searchTerm ? 'Tidak ada pengeluaran ditemukan' : 'Belum ada data pengeluaran';
             const submessage = searchTerm
@@ -191,7 +209,10 @@ document.addEventListener('DOMContentLoaded', async () => {
         expenseList.appendChild(tableWrapper);
 
         const tbody = tableWrapper.querySelector('#expense-table-body');
-        filteredData.forEach((item) => {
+        const pageInfo = paginateArray(filteredData, currentPage, pageSize);
+        currentPage = pageInfo.currentPage;
+
+        pageInfo.items.forEach((item) => {
             const amount = item.amount ? formatter.format(item.amount) : 'N/A';
             const date = item.expense_date
                 ? new Date(item.expense_date + 'T00:00:00').toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' })
@@ -203,8 +224,8 @@ document.addEventListener('DOMContentLoaded', async () => {
                 <td><div class="font-medium">${description}</div></td>
                 <td class="text-muted-foreground text-xs selinggo-num">${date}</td>
                 <td class="text-end font-semibold selinggo-num" style="color: var(--color-danger);">${amount}</td>
-                <td class="text-end">
-                    <div class="flex items-center justify-end gap-1">
+                <td class="text-end" style="white-space: nowrap;">
+                    <div class="flex items-center justify-end gap-1 flex-nowrap">
                         <button type="button" class="edit-expense-btn button button--soft button--primary button--sm" data-id="${item.id}">Edit</button>
                         <button type="button" class="delete-expense-btn button button--soft button--danger button--sm" data-id="${item.id}">Hapus</button>
                     </div>
@@ -220,6 +241,23 @@ document.addEventListener('DOMContentLoaded', async () => {
         if (!startDateInput.value && !endDateInput.value) {
             filterInfo.textContent = `Menampilkan ${filteredData.length} catatan pengeluaran`;
         }
+
+        renderStislaPagination(expensePagination, {
+            totalItems: pageInfo.totalItems,
+            currentPage: pageInfo.currentPage,
+            pageSize: pageInfo.pageSize,
+            itemLabel: 'pengeluaran',
+            onPageChange: (nextPage) => {
+                currentPage = nextPage;
+                renderList();
+                expenseList.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            },
+            onPageSizeChange: (nextSize) => {
+                pageSize = nextSize;
+                currentPage = 1;
+                renderList();
+            }
+        });
     }
 
     function updateTotalExpense() {
@@ -321,6 +359,10 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
 
     function showLoading() {
+        if (expensePagination) {
+            expensePagination.innerHTML = '';
+            expensePagination.classList.add('hidden');
+        }
         expenseList.innerHTML = `
             <div class="card__body flex flex-col gap-3">
                 ${Array(5).fill(0).map(() => `

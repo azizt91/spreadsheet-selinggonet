@@ -2,12 +2,16 @@
 import { supabase } from './supabase-client.js';
 import { requireRole } from './auth.js';
 import { initializeCSVImport } from './csv-import.js';
+import { paginateArray, renderStislaPagination, DEFAULT_PAGE_SIZE } from './assets/stisla/js/pagination.js';
 
 document.addEventListener('DOMContentLoaded', async () => {
     await requireRole('ADMIN');
 
     // State Management
     let allPackages = [];
+    let currentCustomers = [];
+    let currentPage = 1;
+    let pageSize = DEFAULT_PAGE_SIZE;
     let currentEditingProfileId = null;
     let lastView = 'list';
     let currentFilter = 'all';
@@ -15,6 +19,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     // DOM Selectors
     const views = { list: document.getElementById('list-view'), detail: document.getElementById('detail-view'), form: document.getElementById('form-view') };
     const customerList = document.getElementById('customer-list');
+    const customerPagination = document.getElementById('customer-pagination');
     const searchInput = document.getElementById('search-input');
     const clearSearchBtn = document.getElementById('clear-search-btn');
     const filterButtons = { all: document.getElementById('filter-all'), active: document.getElementById('filter-active'), inactive: document.getElementById('filter-inactive') };
@@ -187,9 +192,13 @@ document.addEventListener('DOMContentLoaded', async () => {
         });
 
         // Listeners for non-button elements or form submissions
-        searchInput.addEventListener('input', () => fetchData());
+        searchInput.addEventListener('input', () => {
+            currentPage = 1;
+            fetchData();
+        });
         clearSearchBtn.addEventListener('click', () => {
             searchInput.value = ''; // Kosongkan input
+            currentPage = 1;
             fetchData();            // Panggil ulang fetchData untuk mereset daftar
             searchInput.focus();    // (Opsional) Fokuskan kembali ke input
         });
@@ -211,6 +220,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         Object.keys(filterButtons).forEach(key => {
             filterButtons[key]?.addEventListener('click', () => {
                 currentFilter = key;
+                currentPage = 1;
                 setActiveFilterButton(key);
                 fetchData();
             });
@@ -257,15 +267,25 @@ document.addEventListener('DOMContentLoaded', async () => {
 
         if (error) {
             console.error('Error fetching profiles:', error);
+            currentCustomers = [];
+            if (customerPagination) {
+                customerPagination.innerHTML = '';
+                customerPagination.classList.add('hidden');
+            }
             customerList.innerHTML = `<p class="text-center text-red-500 p-4">Gagal memuat data: ${error.message}</p>`;
             return;
         }
-        renderCustomerList(data);
+        currentCustomers = data || [];
+        renderCustomerList();
     }
 
-    function renderCustomerList(data) {
+    function renderCustomerList(data = currentCustomers) {
         customerList.innerHTML = '';
         if (!data || data.length === 0) {
+            if (customerPagination) {
+                customerPagination.innerHTML = '';
+                customerPagination.classList.add('hidden');
+            }
             customerList.innerHTML = `
                 <div class="selinggo-empty">
                     <span class="icon-box icon-box--neutral icon-box--lg">
@@ -277,6 +297,9 @@ document.addEventListener('DOMContentLoaded', async () => {
             `;
             return;
         }
+
+        const pageInfo = paginateArray(data, currentPage, pageSize);
+        currentPage = pageInfo.currentPage;
 
         const wrapper = document.createElement('div');
         wrapper.className = 'table-responsive';
@@ -297,7 +320,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         customerList.appendChild(wrapper);
         const tbody = wrapper.querySelector('#customer-table-body');
 
-        data.forEach(profile => {
+        pageInfo.items.forEach(profile => {
             const statusBadge = profile.status === 'AKTIF'
                 ? '<span class="badge badge--soft badge--success">Aktif</span>'
                 : '<span class="badge badge--soft badge--danger">Cabut</span>';
@@ -335,6 +358,23 @@ document.addEventListener('DOMContentLoaded', async () => {
             `;
             row.addEventListener('click', () => openDetailView(profile.id));
             tbody.appendChild(row);
+        });
+
+        renderStislaPagination(customerPagination, {
+            totalItems: pageInfo.totalItems,
+            currentPage: pageInfo.currentPage,
+            pageSize: pageInfo.pageSize,
+            itemLabel: 'pelanggan',
+            onPageChange: (nextPage) => {
+                currentPage = nextPage;
+                renderCustomerList();
+                customerList.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            },
+            onPageSizeChange: (nextSize) => {
+                pageSize = nextSize;
+                currentPage = 1;
+                renderCustomerList();
+            }
         });
     }
 
@@ -948,6 +988,10 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     // UI Helpers
     function showLoading() {
+        if (customerPagination) {
+            customerPagination.innerHTML = '';
+            customerPagination.classList.add('hidden');
+        }
         customerList.innerHTML = `<div class="card__body flex flex-col gap-3">${Array(6).fill('').map(() => `<div class="flex items-center justify-between gap-4 py-2"><div class="flex items-center gap-3 flex-1"><div class="selinggo-skeleton selinggo-skeleton--circle" style="width: 2.25rem; height: 2.25rem;"></div><div class="selinggo-skeleton" style="width: 45%; height: 1rem;"></div></div><div class="selinggo-skeleton" style="width: 4.5rem; height: 1.5rem;"></div></div>`).join('')}</div>`;
     }
 

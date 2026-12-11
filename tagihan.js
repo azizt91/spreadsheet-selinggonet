@@ -1,5 +1,6 @@
 import { supabase } from './supabase-client.js';
 import { getCurrentAdminName, showNotificationResult, sendCustomerPaymentNotification } from './whatsapp-notification.js'; // Pastikan `sendCustomerPaymentNotification` ada di sini
+import { paginateArray, renderStislaPagination, DEFAULT_PAGE_SIZE } from './assets/stisla/js/pagination.js';
 
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -14,6 +15,8 @@ document.addEventListener('DOMContentLoaded', () => {
     let filteredPaidData = []; // Store filtered paid data
     let currentTab = 'unpaid'; // Default tab
     let currentDetailData = null; // For storing detail view data
+    let currentPage = 1;
+    let pageSize = DEFAULT_PAGE_SIZE;
 
     // ===============================================
     // DOM Element Selectors
@@ -21,6 +24,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // Views will be initialized when needed
     let views = {};
     const invoiceList = document.getElementById('invoice-list');
+    const invoicePagination = document.getElementById('invoice-pagination');
     const searchInput = document.getElementById('search-input');
     const clearSearchBtn = document.getElementById('clear-search-btn');
     const unpaidTab = document.getElementById('unpaid-tab');
@@ -132,10 +136,14 @@ document.addEventListener('DOMContentLoaded', () => {
     // Event Listeners Setup
     // ===============================================
     function initializeEventListeners() {
-        searchInput.addEventListener('input', renderList);
+        searchInput.addEventListener('input', () => {
+            currentPage = 1;
+            renderList();
+        });
         // Tambahkan ini di dalam fungsi initializeEventListeners()
         clearSearchBtn.addEventListener('click', () => {
             searchInput.value = ''; // Kosongkan input
+            currentPage = 1;
             renderList();           // Panggil ulang renderList untuk mereset daftar
             searchInput.focus();    // (Opsional) Fokuskan kembali ke input
         });
@@ -239,6 +247,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (currentTab === 'paid') {
             filteredPaidData = [...allPaidData];
+            currentPage = 1;
             renderList();
             updateTotal();
         }
@@ -276,6 +285,7 @@ document.addEventListener('DOMContentLoaded', () => {
             return true;
         });
 
+        currentPage = 1;
         renderList();
     }
 
@@ -483,6 +493,10 @@ document.addEventListener('DOMContentLoaded', () => {
                 errorMessage += ` (Code: ${error.code})`;
             }
 
+            if (invoicePagination) {
+                invoicePagination.innerHTML = '';
+                invoicePagination.classList.add('hidden');
+            }
             invoiceList.innerHTML = `<p class="text-center text-red-500 p-4">${errorMessage}</p>`;
             unpaidData = [];
             installmentData = [];
@@ -497,6 +511,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function switchTab(tab) {
         currentTab = tab;
+        currentPage = 1;
 
         // Reset semua tab
         unpaidTab.classList.remove('active', 'is-active');
@@ -545,6 +560,10 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         if (!Array.isArray(data)) {
+            if (invoicePagination) {
+                invoicePagination.innerHTML = '';
+                invoicePagination.classList.add('hidden');
+            }
             invoiceList.innerHTML = `<p class="text-center text-red-500 p-4">Error: Format data tidak valid</p>`;
             return;
         }
@@ -557,6 +576,10 @@ document.addEventListener('DOMContentLoaded', () => {
         });
 
         if (filteredData.length === 0) {
+            if (invoicePagination) {
+                invoicePagination.innerHTML = '';
+                invoicePagination.classList.add('hidden');
+            }
             let message = 'Tidak ada tagihan ditemukan';
             let submessage = 'Coba ubah filter atau kata kunci pencarian.';
 
@@ -645,7 +668,10 @@ document.addEventListener('DOMContentLoaded', () => {
         invoiceList.appendChild(wrapper);
         const tbody = wrapper.querySelector('#invoice-tbody');
 
-        filteredData.forEach(item => {
+        const pageInfo = paginateArray(filteredData, currentPage, pageSize);
+        currentPage = pageInfo.currentPage;
+
+        pageInfo.items.forEach(item => {
             const period = item.invoice_period || 'Periode tidak tersedia';
             const customerName = item.profiles?.full_name || 'Nama tidak tersedia';
             const invoiceId = item.id;
@@ -661,8 +687,8 @@ document.addEventListener('DOMContentLoaded', () => {
                     </td>
                     <td><span class="${pill.badge}">${period}</span></td>
                     <td class="text-end font-semibold selinggo-num">${formatter.format(item.amount || 0)}</td>
-                    <td class="text-end">
-                        <div class="flex items-center justify-end gap-1 flex-wrap">
+                    <td class="text-end" style="white-space: nowrap;">
+                        <div class="flex items-center justify-end gap-1 flex-nowrap">
                             <button type="button" class="whatsapp-btn button button--soft button--success button--icon-only button--sm" title="Kirim WhatsApp" data-invoice-id="${invoiceId}">${waSvg}</button>
                             <button type="button" class="installment-btn button button--soft button--info button--sm" title="Bayar Cicilan" data-invoice-id="${invoiceId}" data-remaining-amount="${item.amount}" data-customer-name="${customerName}">Cicil</button>
                             <button type="button" class="mark-paid-btn button button--primary button--sm" data-invoice-id="${invoiceId}">Lunas</button>
@@ -690,8 +716,8 @@ document.addEventListener('DOMContentLoaded', () => {
                         </div>
                         <div class="text-xs text-muted-foreground mt-1">Total: ${formatter.format(item.total_due || 0)} (${progressPercentage}%)</div>
                     </td>
-                    <td class="text-end">
-                        <div class="flex items-center justify-end gap-1 flex-wrap">
+                    <td class="text-end" style="white-space: nowrap;">
+                        <div class="flex items-center justify-end gap-1 flex-nowrap">
                             <button type="button" class="whatsapp-btn button button--soft button--success button--icon-only button--sm" title="Kirim WhatsApp" data-invoice-id="${invoiceId}">${waSvg}</button>
                             <button type="button" class="installment-btn button button--soft button--warning button--sm" title="Bayar Cicilan Lagi" data-invoice-id="${invoiceId}" data-remaining-amount="${item.amount}" data-customer-name="${customerName}">Cicil</button>
                             <button type="button" class="mark-paid-btn button button--soft button--success button--sm" data-invoice-id="${invoiceId}">Lunas</button>
@@ -713,8 +739,8 @@ document.addEventListener('DOMContentLoaded', () => {
                     <td class="cursor-pointer" data-invoice-id="${invoiceId}" data-click-type="detail"><span class="${pill.badge}">${period}</span></td>
                     <td class="cursor-pointer" data-invoice-id="${invoiceId}" data-click-type="detail"><span class="badge badge--soft badge--neutral">${item.payment_method || '-'}</span></td>
                     <td class="text-end font-semibold selinggo-num cursor-pointer" style="color: var(--color-success);" data-invoice-id="${invoiceId}" data-click-type="detail">${formatter.format(paidAmount)}</td>
-                    <td class="text-end">
-                        <div class="flex items-center justify-end gap-1">
+                    <td class="text-end" style="white-space: nowrap;">
+                        <div class="flex items-center justify-end gap-1 flex-nowrap">
                             <button type="button" class="revert-paid-btn button button--soft button--warning button--icon-only button--sm" data-invoice-id="${invoiceId}" title="Batalkan Pembayaran">${revertSvg}</button>
                             <button type="button" class="delete-invoice-btn button button--soft button--danger button--icon-only button--sm" data-invoice-id="${invoiceId}" title="Hapus Tagihan">${trashSvg}</button>
                         </div>
@@ -722,6 +748,23 @@ document.addEventListener('DOMContentLoaded', () => {
                 `;
             }
             tbody.appendChild(row);
+        });
+
+        renderStislaPagination(invoicePagination, {
+            totalItems: pageInfo.totalItems,
+            currentPage: pageInfo.currentPage,
+            pageSize: pageInfo.pageSize,
+            itemLabel: 'tagihan',
+            onPageChange: (nextPage) => {
+                currentPage = nextPage;
+                renderList();
+                invoiceList.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            },
+            onPageSizeChange: (nextSize) => {
+                pageSize = nextSize;
+                currentPage = 1;
+                renderList();
+            }
         });
     }
 
@@ -1078,6 +1121,10 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function showLoading() {
+        if (invoicePagination) {
+            invoicePagination.innerHTML = '';
+            invoicePagination.classList.add('hidden');
+        }
         invoiceList.innerHTML = `
             <div class="card__body flex flex-col gap-3">
                 ${Array(6).fill(0).map(() => `

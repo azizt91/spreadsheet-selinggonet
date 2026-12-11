@@ -1,6 +1,7 @@
 // laporan.js - Comprehensive Reports Module (Stisla v3 Meridian UI, Supabase logic untouched)
 import { supabase } from './supabase-client.js';
 import { requireRole } from './auth.js';
+import { paginateArray, renderStislaPagination, DEFAULT_PAGE_SIZE } from './assets/stisla/js/pagination.js';
 
 document.addEventListener('DOMContentLoaded', async () => {
     try {
@@ -16,6 +17,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     let filteredInvoices = [];
     let filteredExpenses = [];
     let combinedData = [];
+    let currentPage = 1;
+    let pageSize = DEFAULT_PAGE_SIZE;
     let currentFilters = {
         periode: 'all',
         status: 'all',
@@ -47,6 +50,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     const tableBody = document.getElementById('table-body');
     const emptyState = document.getElementById('empty-state');
     const dataCount = document.getElementById('data-count');
+    const reportPagination = document.getElementById('report-pagination');
 
     const totalPendapatan = document.getElementById('total-pendapatan');
     const totalTransaksi = document.getElementById('total-transaksi');
@@ -234,6 +238,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             });
         }
 
+        currentPage = 1;
         updateDisplay();
         updateFilterBadge();
     }
@@ -258,6 +263,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
         filteredInvoices = [...allInvoices];
         filteredExpenses = [...allExpenses];
+        currentPage = 1;
         updateDisplay();
         updateFilterBadge();
     }
@@ -349,9 +355,16 @@ document.addEventListener('DOMContentLoaded', async () => {
         emptyState.classList.add('hidden');
         dataCount.textContent = `Menampilkan ${combinedData.length} data (${filteredInvoices.length} pendapatan, ${filteredExpenses.length} pengeluaran)`;
 
+        renderTablePage();
+    }
+
+    function renderTablePage() {
+        const pageInfo = paginateArray(combinedData, currentPage, pageSize);
+        currentPage = pageInfo.currentPage;
+
         tableBody.innerHTML = '';
 
-        combinedData.forEach((item, index) => {
+        pageInfo.items.forEach((item, index) => {
             const row = document.createElement('tr');
 
             const statusBadge = item.type === 'expense'
@@ -364,7 +377,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                 : `<span style="color: var(--color-success);">+${formatter.format(item.amount)}</span>`;
 
             row.innerHTML = `
-                <td class="text-muted-foreground selinggo-num">${index + 1}</td>
+                <td class="text-muted-foreground selinggo-num">${pageInfo.startItem + index}</td>
                 <td class="font-medium">${item.customerName}</td>
                 <td class="text-xs text-muted-foreground"><code>${item.customerIdpl}</code></td>
                 <td>${item.description}</td>
@@ -375,6 +388,23 @@ document.addEventListener('DOMContentLoaded', async () => {
             `;
 
             tableBody.appendChild(row);
+        });
+
+        renderStislaPagination(reportPagination, {
+            totalItems: pageInfo.totalItems,
+            currentPage: pageInfo.currentPage,
+            pageSize: pageInfo.pageSize,
+            itemLabel: 'data laporan',
+            onPageChange: (nextPage) => {
+                currentPage = nextPage;
+                renderTablePage();
+                tableContainer.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            },
+            onPageSizeChange: (nextSize) => {
+                pageSize = nextSize;
+                currentPage = 1;
+                renderTablePage();
+            }
         });
     }
 
@@ -391,6 +421,10 @@ document.addEventListener('DOMContentLoaded', async () => {
         loadingState.classList.remove('hidden');
         tableContainer.classList.add('hidden');
         emptyState.classList.add('hidden');
+        if (reportPagination) {
+            reportPagination.innerHTML = '';
+            reportPagination.classList.add('hidden');
+        }
     }
 
     function hideLoading() {
@@ -401,6 +435,10 @@ document.addEventListener('DOMContentLoaded', async () => {
         emptyState.classList.remove('hidden');
         tableContainer.classList.add('hidden');
         dataCount.textContent = 'Menampilkan 0 data';
+        if (reportPagination) {
+            reportPagination.innerHTML = '';
+            reportPagination.classList.add('hidden');
+        }
     }
 
     function showError(message) {

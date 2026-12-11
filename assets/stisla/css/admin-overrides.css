@@ -134,6 +134,7 @@
   gap: 0.25rem;
   font-weight: 500;
   color: var(--color-primary);
+  white-space: nowrap;
 }
 
 /* Chart.js container inside Meridian cards */
@@ -621,8 +622,102 @@ html[data-theme="light"] {
 
 /* Ensure .hidden always overrides unlayered Selinggonet layout helpers (Tailwind v4 cascade layers) */
 [class*="selinggo-"].hidden,
-.dashboard-filters.hidden {
+.dashboard-filters.hidden,
+.card__footer.hidden {
   display: none !important;
+}
+
+/* Ensure page header action buttons wrap cleanly on mobile instead of overflowing */
+.page__action {
+  flex-wrap: wrap;
+  max-width: 100%;
+}
+
+@media (max-width: 47.99rem) {
+  .page__action {
+    width: 100%;
+  }
+
+  .selinggo-toolbar__search {
+    flex: 1 1 100%;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .selinggo-toolbar__search .input-group,
+  .selinggo-toolbar__search .input-group--search {
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .selinggo-tabs {
+    display: flex;
+    width: 100%;
+  }
+
+  .selinggo-tab {
+    flex: 1 1 0;
+    justify-content: center;
+  }
+}
+
+/* Stisla v3 Meridian Table Pagination Footer */
+.selinggo-pagination-bar {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem 1rem;
+}
+
+.selinggo-pagination-bar__meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem 1rem;
+  font-size: 0.8125rem;
+  color: var(--color-muted-foreground);
+}
+
+.selinggo-pagination-bar__info strong {
+  color: var(--color-foreground);
+  font-weight: 600;
+}
+
+.selinggo-pagination-bar__size {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.75rem;
+  color: var(--color-muted-foreground);
+}
+
+.selinggo-pagination-bar__size .select {
+  width: auto;
+  min-width: 4.25rem;
+  font-size: 0.75rem;
+  padding-inline-end: 1.75rem;
+}
+
+.selinggo-pagination-bar__nav .pagination {
+  margin: 0;
+}
+
+@media (max-width: 47.99rem) {
+  .selinggo-pagination-bar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .selinggo-pagination-bar__meta {
+    justify-content: space-between;
+  }
+
+  .selinggo-pagination-bar__nav .pagination {
+    justify-content: center;
+  }
+
+  .selinggo-pagination-bar__btn-label {
+    display: none;
+  }
 }
 
 
