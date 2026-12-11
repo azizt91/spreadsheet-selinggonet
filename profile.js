@@ -1,6 +1,7 @@
 // profile.js (Supabase Version - Stisla v3 Meridian UI, Supabase logic untouched)
 import { supabase } from './supabase-client.js';
 import { requireRole } from './auth.js';
+import { showSuccess, showError, showWarning, showInfo, stislaConfirm } from './assets/stisla/js/alerts.js';
 
 document.addEventListener('DOMContentLoaded', async () => {
     let currentAdminData = null;
@@ -55,7 +56,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         const file = event.target.files[0];
         if (!file || !currentUser) return;
 
-        alert('Mengunggah foto...');
+        showInfo('Mengunggah foto...');
 
         try {
             const fileExt = file.name.split('.').pop();
@@ -81,17 +82,17 @@ document.addEventListener('DOMContentLoaded', async () => {
                 .eq('id', currentUser.id);
             if (updateError) throw updateError;
 
-            alert('Foto profil berhasil diperbarui!');
+            showSuccess('Foto profil berhasil diperbarui!');
             await loadUserProfile();
         } catch (error) {
             console.error('Error uploading photo:', error);
-            alert(`Gagal mengunggah foto: ${error.message}`);
+            showError(`Gagal mengunggah foto: ${error.message}`);
         }
     }
 
     async function saveChanges() {
         if (!currentAdminData || !currentUser) {
-            alert('Error: Data admin tidak lengkap untuk disimpan.');
+            showError('Data admin tidak lengkap untuk disimpan.');
             return;
         }
 
@@ -100,12 +101,12 @@ document.addEventListener('DOMContentLoaded', async () => {
         const newEmail = editUser.value.trim();
 
         if (!newNama || !newEmail) {
-            alert('Nama Lengkap dan Email tidak boleh kosong.');
+            showWarning('Nama Lengkap dan Email tidak boleh kosong.');
             return;
         }
 
         if (newPassword && newPassword.length < 6) {
-            alert('Password baru harus minimal 6 karakter.');
+            showWarning('Password baru harus minimal 6 karakter.');
             return;
         }
 
@@ -138,11 +139,11 @@ document.addEventListener('DOMContentLoaded', async () => {
                 }
             }
 
-            alert('Profil berhasil diperbarui!');
+            showSuccess('Profil berhasil diperbarui!');
             await loadUserProfile();
         } catch (error) {
             console.error('Error saving profile:', error);
-            alert(`Gagal menyimpan: ${error.message}`);
+            showError(`Gagal menyimpan: ${error.message}`);
         } finally {
             saveBtn.textContent = 'Simpan Perubahan';
             saveBtn.disabled = false;
@@ -184,7 +185,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
 
     async function handleLogout() {
-        if (confirm('Yakin ingin logout?')) {
+        if (await stislaConfirm('Yakin ingin keluar dari aplikasi?', { title: 'Konfirmasi Keluar', confirmText: 'Ya, Keluar', variant: 'danger' })) {
             try {
                 const { error } = await supabase.auth.signOut();
                 if (error) console.error('Logout error:', error);

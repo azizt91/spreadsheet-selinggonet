@@ -3,6 +3,7 @@ import { supabase } from './supabase-client.js';
 import { requireRole } from './auth.js';
 import { initializeCSVImport } from './csv-import.js';
 import { paginateArray, renderStislaPagination, DEFAULT_PAGE_SIZE } from './assets/stisla/js/pagination.js';
+import { showSuccess, showError, stislaConfirm } from './assets/stisla/js/alerts.js';
 
 document.addEventListener('DOMContentLoaded', async () => {
     await requireRole('ADMIN');
@@ -143,16 +144,17 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     // Event Listeners using Event Delegation
     function initializeEventListeners() {
-        document.body.addEventListener('click', (event) => {
+        document.body.addEventListener('click', async (event) => {
             const button = event.target.closest('button');
             if (!button) return;
 
             const id = button.id;
 
             if (id === 'back-from-form' || id === 'cancel-btn' || id === 'back-from-detail') {
-                if (id !== 'back-from-detail' && confirm('Yakin ingin kembali? Perubahan yang belum disimpan akan hilang.')) {
-                    switchView(lastView);
-                } else if (id === 'back-from-detail') {
+                if (id !== 'back-from-detail') {
+                    const ok = await stislaConfirm('Yakin ingin kembali? Perubahan yang belum disimpan akan hilang.', { title: 'Batalkan Perubahan', confirmText: 'Ya, Kembali', variant: 'warning' });
+                    if (ok) switchView(lastView);
+                } else {
                     switchView('list');
                 }
                 return;
@@ -471,7 +473,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     async function handleDeleteCustomer() {
         if (!currentEditingProfileId) {
-            alert('Data pelanggan tidak ditemukan');
+            showError('Data pelanggan tidak ditemukan');
             return;
         }
 
@@ -483,7 +485,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             .single();
 
         if (fetchError || !profile) {
-            alert('Gagal mengambil data pelanggan');
+            showError('Gagal mengambil data pelanggan');
             return;
         }
 
@@ -498,12 +500,12 @@ document.addEventListener('DOMContentLoaded', async () => {
             `Data yang dihapus TIDAK DAPAT dikembalikan!\n\n` +
             `Apakah Anda yakin ingin menghapus pelanggan ini?`;
 
-        if (!confirm(confirmMessage)) {
+        if (!await stislaConfirm(confirmMessage, { title: 'Hapus Pelanggan', confirmText: 'Lanjutkan', variant: 'danger' })) {
             return;
         }
 
         // Double confirmation for safety
-        const finalConfirm = confirm('Konfirmasi terakhir: Yakin ingin melanjutkan penghapusan?');
+        const finalConfirm = await stislaConfirm('Konfirmasi terakhir: Yakin ingin melanjutkan penghapusan?', { title: 'Konfirmasi Penghapusan', confirmText: 'Ya, Hapus Permanen', variant: 'danger' });
         if (!finalConfirm) {
             return;
         }
@@ -548,7 +550,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             }
 
             // Success notification
-            alert(`✅ Pelanggan "${profile.full_name}" berhasil dihapus!\n\nData yang dihapus:\n- Akun login\n- Profil pelanggan\n- Riwayat tagihan`);
+            showSuccess(`Pelanggan "${profile.full_name}" berhasil dihapus!\nData yang dihapus: Akun login, Profil pelanggan, dan Riwayat tagihan.`);
 
             // Reset state and refresh
             currentEditingProfileId = null;
@@ -557,7 +559,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
         } catch (error) {
             console.error('Error deleting customer:', error);
-            alert(`❌ Gagal menghapus pelanggan:\n${error.message}`);
+            showError(`Gagal menghapus pelanggan: ${error.message}`);
 
             // Re-enable button
             const deleteBtn = document.getElementById('delete-customer-icon-btn');
@@ -694,7 +696,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         const isEditing = !!currentEditingProfileId;
 
         if (isEditing) {
-            if (!confirm('Yakin ingin menyimpan perubahan?')) return;
+            if (!await stislaConfirm('Yakin ingin menyimpan perubahan?', { title: 'Simpan Perubahan', confirmText: 'Ya, Simpan', variant: 'primary' })) return;
             setButtonLoading(saveBtn, true, 'Update');
 
             const statusValue = document.getElementById('customer-status').value;
@@ -1031,6 +1033,6 @@ document.addEventListener('DOMContentLoaded', async () => {
         }
     }
 
-    function showSuccessNotification(message) { alert(message); }
-    function showErrorNotification(message) { alert(message); }
+    function showSuccessNotification(message) { showSuccess(message); }
+    function showErrorNotification(message) { showError(message); }
 });

@@ -1,6 +1,7 @@
 import { supabase } from './supabase-client.js';
 import { getCurrentAdminName, showNotificationResult, sendCustomerPaymentNotification } from './whatsapp-notification.js'; // Pastikan `sendCustomerPaymentNotification` ada di sini
 import { paginateArray, renderStislaPagination, DEFAULT_PAGE_SIZE } from './assets/stisla/js/pagination.js';
+import { showSuccess, showError, showWarning, stislaConfirm } from './assets/stisla/js/alerts.js';
 
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -951,7 +952,7 @@ document.addEventListener('DOMContentLoaded', () => {
             `Data pembayaran (tanggal & metode) akan dihapus.\n\n` +
             `Apakah Anda yakin ingin membatalkan pembayaran ini?`;
 
-        if (!confirm(confirmMessage)) {
+        if (!await stislaConfirm(confirmMessage, { title: 'Batalkan Pembayaran', confirmText: 'Ya, Batalkan', variant: 'warning' })) {
             return;
         }
 
@@ -1024,7 +1025,7 @@ document.addEventListener('DOMContentLoaded', () => {
         confirmMessage += `\nTagihan ini akan dihapus PERMANEN beserta seluruh riwayat pembayarannya dan tidak bisa dikembalikan.\n\n` +
             `Apakah Anda yakin ingin menghapus tagihan ini?`;
 
-        if (!confirm(confirmMessage)) {
+        if (!await stislaConfirm(confirmMessage, { title: 'Hapus Tagihan', confirmText: 'Ya, Hapus', variant: 'danger' })) {
             return;
         }
 
@@ -1072,7 +1073,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const billAmount = new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(rowData.amount);
         const billPeriod = rowData.invoice_period || '';
         if (!whatsappNumber) {
-            alert('Nomor WhatsApp pelanggan tidak tersedia!');
+            showWarning('Nomor WhatsApp pelanggan tidak tersedia!');
             return;
         }
         const message = `Informasi Tagihan WiFi Anda\n\nHai Bapak/Ibu ${customerName},\nID Pelanggan: ${customerId}\n\nInformasi tagihan Bapak/Ibu bulan ini adalah:\nJumlah Tagihan: ${billAmount}\nPeriode Tagihan: ${billPeriod}\n\nBayar tagihan Anda di salah satu rekening di bawah ini:\n• Seabank 901307925714 An. TAUFIQ AZIZ\n• BCA 3621053653 An. TAUFIQ AZIZ\n• BSI 7211806138 An. TAUFIQ AZIZ\n• Dana 089609497390 An. TAUFIQ AZIZ\n\nTerima kasih atas kepercayaan Anda menggunakan layanan kami.\n_____________________________\n*Ini adalah pesan otomatis. Jika telah membayar tagihan, abaikan pesan ini.`;
@@ -1091,7 +1092,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const currentYear = new Date().getFullYear();
         const confirmMessage = `Apakah Anda yakin ingin membuat tagihan untuk bulan ${currentMonthName} ${currentYear}? Proses ini akan dijalankan untuk semua pelanggan aktif yang belum memiliki tagihan bulan ini.`;
 
-        if (!confirm(confirmMessage)) {
+        if (!await stislaConfirm(confirmMessage, { title: 'Buat Tagihan Bulanan', confirmText: 'Ya, Buat Tagihan', variant: 'primary' })) {
             return;
         }
 
@@ -1169,11 +1170,11 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function showSuccessNotification(message) {
-        showNotification(message, '#28a745', '✓');
+        showSuccess(message);
     }
 
     function showErrorNotification(message) {
-        showNotification(message, '#dc3545', '⚠');
+        showError(message);
     }
 
     function showInstallmentModal(invoiceData) {
@@ -1530,24 +1531,5 @@ document.addEventListener('DOMContentLoaded', () => {
             console.error('Error sending WhatsApp notifications:', error);
             showErrorNotification(`⚠️ Error mengirim notifikasi: ${error.message}`);
         }
-    }
-
-    function showNotification(message, bgColor, icon) {
-        const notification = document.createElement('div');
-        notification.style.cssText = `position: fixed; top: 20px; right: 20px; background-color: ${bgColor}; color: white; padding: 15px 20px; border-radius: 8px; z-index: 1002; box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2); animation: slideInRight 0.3s ease;`;
-        notification.innerHTML = `<div style="display: flex; align-items: center; gap: 10px;"><span>${icon}</span><span>${message}</span></div>`;
-        if (!document.getElementById('notification-styles')) {
-            const style = document.createElement('style');
-            style.id = 'notification-styles';
-            style.textContent = `@keyframes slideInRight { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } } @keyframes slideOutRight { from { transform: translateX(0); opacity: 1; } to { transform: translateX(100%); opacity: 0; } }`;
-            document.head.appendChild(style);
-        }
-        document.body.appendChild(notification);
-        setTimeout(() => {
-            if (notification.parentNode) {
-                notification.style.animation = 'slideOutRight 0.3s ease forwards';
-                notification.addEventListener('animationend', () => notification.remove());
-            }
-        }, 3000);
     }
 });

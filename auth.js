@@ -1,5 +1,6 @@
 // auth.js (Supabase version)
 import { supabase } from './supabase-client.js';
+import { stislaAlert, stislaConfirm, showError } from './assets/stisla/js/alerts.js';
 
 // --- Session Check ---
 // Checks for an active session. If none, redirects to login.
@@ -14,7 +15,7 @@ export async function checkAuth() {
     }
 
     if (!session) {
-        alert('Anda harus login untuk mengakses halaman ini.');
+        await stislaAlert('Anda harus login untuk mengakses halaman ini.', { title: 'Sesi Diperlukan', variant: 'warning' });
         window.location.href = 'index.html';
         return null;
     }
@@ -40,7 +41,7 @@ export async function requireRole(requiredRole) {
         }
 
         if (profile.role !== requiredRole) {
-            alert(`Akses ditolak. Halaman ini hanya untuk ${requiredRole}.`);
+            await stislaAlert(`Akses ditolak. Halaman ini hanya untuk ${requiredRole}.`, { title: 'Akses Ditolak', variant: 'danger' });
             // Redirect to a relevant page based on their actual role if needed
             window.location.href = profile.role === 'ADMIN' ? 'dashboard.html' : 'pelanggan_dashboard.html';
             return null;
@@ -63,11 +64,11 @@ export function initLogout(buttonId) {
     if (logoutBtn) {
         logoutBtn.addEventListener('click', async (e) => {
             e.preventDefault();
-            if (confirm('Yakin ingin logout?')) {
+            if (await stislaConfirm('Yakin ingin keluar dari aplikasi?', { title: 'Konfirmasi Keluar', confirmText: 'Ya, Keluar', variant: 'danger' })) {
                 const { error } = await supabase.auth.signOut();
                 if (error) {
                     console.error('Error logging out:', error.message);
-                    alert('Gagal untuk logout. Silakan coba lagi.');
+                    showError('Gagal untuk logout. Silakan coba lagi.');
                 } else {
                     sessionStorage.clear(); // Clear any remaining session data
                     window.location.href = 'index.html';

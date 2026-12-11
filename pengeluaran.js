@@ -2,6 +2,7 @@
 import { supabase } from './supabase-client.js';
 import { requireRole } from './auth.js';
 import { paginateArray, renderStislaPagination, DEFAULT_PAGE_SIZE } from './assets/stisla/js/pagination.js';
+import { showToast, stislaConfirm } from './assets/stisla/js/alerts.js';
 
 document.addEventListener('DOMContentLoaded', async () => {
     try {
@@ -340,7 +341,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
 
     async function handleDeleteExpense(expenseId) {
-        if (!confirm('Apakah Anda yakin ingin menghapus pengeluaran ini?')) return;
+        if (!await stislaConfirm('Apakah Anda yakin ingin menghapus pengeluaran ini?', { title: 'Hapus Pengeluaran', confirmText: 'Ya, Hapus', variant: 'danger' })) return;
 
         showPaymentLoading('Menghapus pengeluaran...');
 
@@ -413,13 +414,6 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
 
     function showNotification(message, variant) {
-        const notification = document.createElement('div');
-        notification.className = `selinggo-toast selinggo-toast--${variant}`;
-        notification.textContent = message;
-        document.body.appendChild(notification);
-
-        setTimeout(() => {
-            if (notification.parentNode) notification.remove();
-        }, 3000);
+        showToast(message, { variant });
     }
 });

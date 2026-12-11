@@ -1,6 +1,7 @@
 // paket.js - Package Management with CRUD (Stisla v3 Meridian UI, Supabase untouched)
 import { supabase } from './supabase-client.js';
 import { requireRole } from './auth.js';
+import { showSuccess as showSuccessToast, showError as showErrorToast, stislaConfirm } from './assets/stisla/js/alerts.js';
 
 document.addEventListener('DOMContentLoaded', async () => {
     await requireRole('ADMIN');
@@ -28,14 +29,14 @@ document.addEventListener('DOMContentLoaded', async () => {
     // Event Listeners
     function initializeEventListeners() {
         backToPelangganBtn?.addEventListener('click', () => (window.location.href = 'pelanggan.html'));
-        document.getElementById('back-from-form')?.addEventListener('click', (e) => {
+        document.getElementById('back-from-form')?.addEventListener('click', async (e) => {
             e.preventDefault();
-            if (confirm('Yakin ingin kembali? Perubahan yang belum disimpan akan hilang.')) {
+            if (await stislaConfirm('Yakin ingin kembali? Perubahan yang belum disimpan akan hilang.', { title: 'Batalkan Perubahan', confirmText: 'Ya, Kembali', variant: 'warning' })) {
                 switchView('list');
             }
         });
-        document.getElementById('cancel-btn')?.addEventListener('click', () => {
-            if (confirm('Yakin ingin membatalkan? Perubahan yang belum disimpan akan hilang.')) {
+        document.getElementById('cancel-btn')?.addEventListener('click', async () => {
+            if (await stislaConfirm('Yakin ingin membatalkan? Perubahan yang belum disimpan akan hilang.', { title: 'Batalkan Perubahan', confirmText: 'Ya, Batalkan', variant: 'warning' })) {
                 switchView('list');
             }
         });
@@ -242,7 +243,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         const pkg = allPackages.find((p) => p.id === packageId);
         if (!pkg) return;
 
-        if (!confirm(`Yakin ingin menghapus paket "${pkg.package_name}"?\n\nPeringatan: Pelanggan yang menggunakan paket ini akan terpengaruh.`)) {
+        if (!await stislaConfirm(`Yakin ingin menghapus paket "${pkg.package_name}"?\n\nPeringatan: Pelanggan yang menggunakan paket ini akan terpengaruh.`, { title: 'Hapus Paket', confirmText: 'Ya, Hapus', variant: 'danger' })) {
             return;
         }
 
@@ -280,10 +281,10 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
 
     function showSuccess(message) {
-        alert('✓ ' + message);
+        showSuccessToast(message);
     }
 
     function showError(message) {
-        alert('✗ ' + message);
+        showErrorToast(message);
     }
 });

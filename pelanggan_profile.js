@@ -1,6 +1,7 @@
 // pelanggan_profile.js - Customer Profile with Photo Upload
 import { supabase } from './supabase-client.js';
 import { checkAuth, requireRole } from './auth.js';
+import { showSuccess, showError, showWarning, showInfo, stislaConfirm } from './assets/stisla/js/alerts.js';
 
 let currentUser = null;
 let currentProfile = null;
@@ -87,7 +88,7 @@ document.addEventListener('DOMContentLoaded', async function() {
         const file = event.target.files[0];
         if (!file || !currentUser) return;
 
-        alert('Mengunggah foto...'); // Simple loading notification
+        showInfo('Mengunggah foto...'); // Simple loading notification
 
         try {
             const fileExt = file.name.split('.').pop();
@@ -117,12 +118,12 @@ document.addEventListener('DOMContentLoaded', async function() {
             if (updateError) throw updateError;
 
             // 4. Reload the profile to show the new photo
-            alert('Foto profil berhasil diperbarui!');
+            showSuccess('Foto profil berhasil diperbarui!');
             await loadUserProfile();
 
         } catch (error) {
             console.error('Error uploading photo:', error);
-            alert(`Gagal mengunggah foto: ${error.message}`);
+            showError(`Gagal mengunggah foto: ${error.message}`);
         }
     }
 
@@ -155,7 +156,7 @@ document.addEventListener('DOMContentLoaded', async function() {
     // --- Save changes ---
     async function saveChanges() {
         if (!currentProfile) {
-            alert('Error: Data profil tidak tersedia.');
+            showError('Data profil tidak tersedia.');
             return;
         }
 
@@ -164,7 +165,7 @@ document.addEventListener('DOMContentLoaded', async function() {
         const newWhatsapp = editWhatsapp.value.trim();
 
         if (!newNama) {
-            alert('Nama Lengkap tidak boleh kosong.');
+            showWarning('Nama Lengkap tidak boleh kosong.');
             return;
         }
 
@@ -196,13 +197,13 @@ document.addEventListener('DOMContentLoaded', async function() {
                 }
             }
 
-            alert('Profil berhasil diperbarui!');
+            showSuccess('Profil berhasil diperbarui!');
             await loadUserProfile(); // Reload data
             toggleMode(false);
 
         } catch (error) {
             console.error('Error saving profile:', error);
-            alert(`Gagal menyimpan: ${error.message}`);
+            showError(`Gagal menyimpan: ${error.message}`);
         } finally {
             saveBtn.textContent = 'SIMPAN';
             saveBtn.disabled = false;
@@ -255,15 +256,15 @@ document.addEventListener('DOMContentLoaded', async function() {
     });
     
     // Back button event listener
-    editBackBtn.addEventListener('click', () => {
-        if (confirm('Yakin ingin kembali? Perubahan yang belum disimpan akan hilang.')) {
+    editBackBtn.addEventListener('click', async () => {
+        if (await stislaConfirm('Yakin ingin kembali? Perubahan yang belum disimpan akan hilang.', { title: 'Batalkan Perubahan', confirmText: 'Ya, Kembali', variant: 'warning' })) {
             populateEditMode(currentProfile); // Reset form data
             toggleMode(false);
         }
     });
     
-    cancelBtn.addEventListener('click', () => {
-        if (confirm('Yakin ingin membatalkan perubahan?')) {
+    cancelBtn.addEventListener('click', async () => {
+        if (await stislaConfirm('Yakin ingin membatalkan perubahan?', { title: 'Batalkan Perubahan', confirmText: 'Ya, Batalkan', variant: 'warning' })) {
             populateEditMode(currentProfile); // Reset form data
             toggleMode(false);
         }
@@ -273,7 +274,7 @@ document.addEventListener('DOMContentLoaded', async function() {
     
     // Logout functionality
     logoutBtn.addEventListener('click', async () => {
-        if (confirm('Yakin ingin logout?')) {
+        if (await stislaConfirm('Yakin ingin keluar dari aplikasi?', { title: 'Konfirmasi Keluar', confirmText: 'Ya, Keluar', variant: 'danger' })) {
             try {
                 await supabase.auth.signOut();
                 sessionStorage.clear();

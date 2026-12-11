@@ -2,6 +2,7 @@
 import { supabase } from './supabase-client.js';
 import { requireRole } from './auth.js';
 import { paginateArray, renderStislaPagination, DEFAULT_PAGE_SIZE } from './assets/stisla/js/pagination.js';
+import { showSuccess, showError as showErrorToast } from './assets/stisla/js/alerts.js';
 
 document.addEventListener('DOMContentLoaded', async () => {
     try {
@@ -442,7 +443,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
 
     function showError(message) {
-        alert(message);
+        showErrorToast(message);
     }
 
     function exportToPDF() {
@@ -581,14 +582,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
 
     function showSuccessNotification(message) {
-        const notification = document.createElement('div');
-        notification.className = 'selinggo-toast selinggo-toast--success';
-        notification.textContent = message;
-        document.body.appendChild(notification);
-
-        setTimeout(() => {
-            notification.remove();
-        }, 3000);
+        showSuccess(message);
     }
 
     await fetchData();

@@ -1,5 +1,6 @@
 // payment-methods.js - Payment Methods Management (CRUD - Stisla v3 Meridian UI, Supabase untouched)
 import { supabase } from './supabase-client.js';
+import { showToast as showStislaToast, stislaConfirm } from './assets/stisla/js/alerts.js';
 
 export default class PaymentMethodsManager {
     constructor() {
@@ -230,11 +231,12 @@ export default class PaymentMethodsManager {
     async deletePaymentMethod() {
         if (!this.currentMethod) return;
 
-        const confirmDelete = confirm(
+        const confirmDelete = await stislaConfirm(
             `Hapus ${this.currentMethod.bank_name}?\n\n` +
             `Nomor: ${this.currentMethod.account_number}\n` +
             `Pemilik: ${this.currentMethod.account_holder}\n\n` +
-            `Data akan dihapus permanen!`
+            `Data akan dihapus permanen!`,
+            { title: 'Hapus Metode Pembayaran', confirmText: 'Ya, Hapus', variant: 'danger' }
         );
 
         if (!confirmDelete) return;
@@ -265,21 +267,8 @@ export default class PaymentMethodsManager {
     }
 
     showToast(message, type = 'info') {
-        let toast = document.getElementById('pm-toast');
-        if (!toast) {
-            toast = document.createElement('div');
-            toast.id = 'pm-toast';
-            document.body.appendChild(toast);
-        }
-
-        const variant = type === 'success' ? 'selinggo-toast--success' : type === 'error' ? 'selinggo-toast--danger' : 'selinggo-toast--info';
-        toast.className = `selinggo-toast ${variant}`;
-        toast.textContent = message;
-
-        clearTimeout(this._toastTimer);
-        this._toastTimer = setTimeout(() => {
-            toast.classList.add('hidden');
-        }, 3000);
+        const variant = type === 'error' ? 'danger' : type;
+        showStislaToast(message, { variant });
     }
 }
 

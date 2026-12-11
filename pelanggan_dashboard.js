@@ -2,6 +2,7 @@
 import { supabase } from './supabase-client.js';
 import { requireRole } from './auth.js';
 import { getWhatsAppNumber } from './apply-settings.js';
+import { stislaConfirm } from './assets/stisla/js/alerts.js';
 
 
 let currentUser = null;
@@ -23,7 +24,7 @@ document.addEventListener('DOMContentLoaded', async function () {
     const logoutButton = document.getElementById('logout-btn');
     if (logoutButton) {
         logoutButton.addEventListener('click', async () => {
-            if (confirm('Yakin ingin logout?')) {
+            if (await stislaConfirm('Yakin ingin keluar dari aplikasi?', { title: 'Konfirmasi Keluar', confirmText: 'Ya, Keluar', variant: 'danger' })) {
                 try {
                     await supabase.auth.signOut();
                     sessionStorage.clear(); // Clear session storage as well

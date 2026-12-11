@@ -1,4 +1,5 @@
 import { supabase } from './supabase-client.js';
+import { showSuccess, showError } from './assets/stisla/js/alerts.js';
 
 // Fungsi PENTING yang memanggil Supabase Function, bukan lagi PHP
 async function invokeWhatsappFunction(target, message) {
@@ -123,39 +124,9 @@ export async function getCurrentAdminName() {
 
 export function showNotificationResult(result) {
     if (result.success) {
-        showSuccessNotification('✅ ' + result.message);
+        showSuccess(result.message);
     } else {
-        showErrorNotification('⚠️ ' + result.message);
+        showError(result.message);
     }
-}
-
-// Utility functions for showing notifications (if not already available)
-function showSuccessNotification(message) {
-    showNotification(message, '#28a745', '✓');
-}
-
-function showErrorNotification(message) {
-    showNotification(message, '#dc3545', '⚠');
-}
-
-function showNotification(message, bgColor, icon) {
-    const notification = document.createElement('div');
-    notification.style.cssText = `position: fixed; top: 20px; right: 20px; background-color: ${bgColor}; color: white; padding: 15px 20px; border-radius: 8px; z-index: 1002; box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2); animation: slideInRight 0.3s ease;`;
-    notification.innerHTML = `<div style="display: flex; align-items: center; gap: 10px;"><span>${icon}</span><span>${message}</span></div>`;
-    
-    if (!document.getElementById('notification-styles')) {
-        const style = document.createElement('style');
-        style.id = 'notification-styles';
-        style.textContent = `@keyframes slideInRight { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } } @keyframes slideOutRight { from { transform: translateX(0); opacity: 1; } to { transform: translateX(100%); opacity: 0; } }`;
-        document.head.appendChild(style);
-    }
-    
-    document.body.appendChild(notification);
-    setTimeout(() => {
-        if (notification.parentNode) {
-            notification.style.animation = 'slideOutRight 0.3s ease forwards';
-            notification.addEventListener('animationend', () => notification.remove());
-        }
-    }, 3000);
 }
 
