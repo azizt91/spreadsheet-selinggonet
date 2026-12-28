@@ -75,6 +75,11 @@ def main():
         ip, status, since_raw = parts
         if status not in ("up", "down"):
             continue
+        # Lewati alamat network/broadcast, mis. 10.10.10.0 dari queue
+        # WHATSAPP-CALL (target subnet) yang ikut dibuatkan Netwatch
+        # oleh script SYNC PELANGGAN. Itu bukan modem pelanggan.
+        if ip.rsplit(".", 1)[-1] in ("0", "255"):
+            continue
         since = None
         try:
             since = datetime.strptime(
