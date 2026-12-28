@@ -142,7 +142,12 @@ async function loadCurrentWiFiInfo(ipAddress) {
 
             // Safely access nested Password value
             try {
-                password = device.InternetGatewayDevice.LANDevice['1'].WLANConfiguration['1'].PreSharedKey['1'].KeyPassphrase._value;
+                // Sebagian modem (mis. Totolink N355RT) melaporkan
+                // PreSharedKey.1.KeyPassphrase kosong sesudah password
+                // diganti lewat TR-069; password aktifnya ada di
+                // KeyPassphrase langsung.
+                const wlan = device.InternetGatewayDevice.LANDevice['1'].WLANConfiguration['1'];
+                password = wlan.PreSharedKey['1'].KeyPassphrase._value || wlan.KeyPassphrase._value || 'Tidak dapat diambil';
             } catch (e) {
                 console.error('Could not find KeyPassphrase in device data', e);
             }
