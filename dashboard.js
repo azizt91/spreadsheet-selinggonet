@@ -178,8 +178,31 @@ document.addEventListener('DOMContentLoaded', async function () {
                 console.warn('Charts data error:', chartsError.message);
             }
 
+            // Hitungan modem Up/Down dari Netwatch MikroTik (admin saja).
+            // Data basi >3 menit tidak dihitung sebagai Down.
+            let netwatch = { up: 0, down: 0, stale: true };
+            try {
+                const { data: nwRows } = await supabase
+                    .from('profiles')
+                    .select('netwatch_status, netwatch_updated_at')
+                    .eq('role', 'USER')
+                    .eq('status', 'AKTIF');
+                const freshAfter = Date.now() - 3 * 60 * 1000;
+                (nwRows || []).forEach(r => {
+                    const t = r.netwatch_updated_at
+                        ? new Date(r.netwatch_updated_at).getTime() : 0;
+                    if (t > freshAfter) {
+                        netwatch.stale = false;
+                        if (r.netwatch_status === 'up') netwatch.up++;
+                        else if (r.netwatch_status === 'down') netwatch.down++;
+                    }
+                });
+            } catch (e) {
+                console.warn('Netwatch counts error:', e);
+            }
+
             hideLoading();
-            displayStats(stats[0]);
+            displayStats(stats[0], netwatch);
 
             if (chartsData) {
                 lastChartsData = chartsData;
@@ -223,7 +246,7 @@ document.addEventListener('DOMContentLoaded', async function () {
         }
     }
 
-    function displayStats(stats) {
+    function displayStats(stats, netwatch) {
         cardsContainer.innerHTML = '';
 
         const formatter = new Intl.NumberFormat('id-ID', {
@@ -296,6 +319,15 @@ document.addEventListener('DOMContentLoaded', async function () {
                 badgeTone: 'success',
                 link: activeCustomersLink,
                 footerHint: 'Kelola pelanggan aktif'
+            },
+            {
+                label: 'Modem Up / Down',
+                value: netwatch && !netwatch.stale ? `${netwatch.up} / ${netwatch.down}` : '—',
+                icon: CARD_ICONS.active_customers,
+                tone: 'info',
+                colClass: 'col-span-12 sm:col-span-6 xl:col-span-3',
+                link: activeCustomersLink,
+                footerHint: 'Status Netwatch MikroTik'
             },
             {
                 label: 'Pelanggan Tdk Aktif',

@@ -327,6 +327,22 @@ document.addEventListener('DOMContentLoaded', async () => {
                 ? '<span class="badge badge--soft badge--success">Aktif</span>'
                 : '<span class="badge badge--soft badge--danger">Cabut</span>';
 
+            // Badge Up/Down dari Netwatch MikroTik (khusus admin).
+            // Data basi >3 menit = abu-abu, bukan Down palsu.
+            let netwatchBadge = '';
+            if (profile.status === 'AKTIF') {
+                const updatedAt = profile.netwatch_updated_at
+                    ? new Date(profile.netwatch_updated_at).getTime() : 0;
+                const fresh = updatedAt && (Date.now() - updatedAt < 3 * 60 * 1000);
+                if (fresh && profile.netwatch_status === 'up') {
+                    netwatchBadge = '<span class="badge badge--soft badge--success">● Up</span>';
+                } else if (fresh && profile.netwatch_status === 'down') {
+                    netwatchBadge = '<span class="badge badge--soft badge--danger">● Down</span>';
+                } else {
+                    netwatchBadge = '<span class="badge badge--soft">● ?</span>';
+                }
+            }
+
             let dateInfo;
             if (profile.status === 'NONAKTIF') {
                 const churnDate = profile.churn_date
@@ -355,7 +371,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                 </td>
                 <td class="text-xs text-muted-foreground"><code>${profile.idpl || '-'}</code></td>
                 <td class="text-xs text-muted-foreground selinggo-num">${dateInfo}</td>
-                <td>${statusBadge}</td>
+                <td>${statusBadge} ${netwatchBadge}</td>
                 <td class="text-end"><span class="stat-card-footer__link">Detail →</span></td>
             `;
             row.addEventListener('click', () => openDetailView(profile.id));
