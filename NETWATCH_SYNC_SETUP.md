@@ -35,3 +35,28 @@ Langkah Aziz (sekali saja, urut):
 5. Kabari Muse "sudah" — Muse mengaktifkan timer agen di CasaOS,
    menjalankan sync pertama, dan memverifikasi badge Up/Down tampil
    di web/APK dengan angka yang cocok Netwatch.
+
+## Push Notification Firebase (pelanggan down/up)
+
+Sudah dikerjakan Muse (lokal, menunggu push APK sesudah reset
+storage Actions 1 Jan 2027):
+- APK: firebase_core + firebase_messaging, token perangkat admin
+  disimpan ke tabel device_tokens. Proyek Firebase yang dipakai
+  `selinggonet-push-notification` (google-services.json sudah ada
+  di repo, package com.selinggonet.ispmgmt).
+- Edge Function netwatch-sync mendeteksi perubahan status dan
+  mengirim FCM ke admin, anti-spam 10 menit per pelanggan.
+
+Langkah Aziz (sekali saja):
+1. Supabase SQL Editor: jalankan
+   `supabase/migrations/20261231_device_tokens_fcm.sql`.
+2. Firebase Console > proyek selinggonet-push-notification >
+   Project settings > Service accounts > Generate new private key.
+   File JSON-nya jangan dikirim ke chat.
+3. Supabase > Edge Functions > Secrets: tambah
+   `FCM_SERVICE_ACCOUNT` dengan isi file JSON itu (seluruhnya).
+4. Deploy ulang Edge Function `netwatch-sync` dengan isi
+   `supabase/functions/netwatch-sync/index.ts` terbaru.
+5. Pasang APK build baru, login sebagai admin, izinkan notifikasi.
+   Token HP admin tersimpan otomatis; sesudah itu pelanggan yang
+   down/up akan muncul sebagai push notification.
