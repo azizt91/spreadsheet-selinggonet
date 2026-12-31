@@ -262,9 +262,14 @@ document.addEventListener('DOMContentLoaded', async () => {
             clearSearchBtn.classList.add('hidden');
         }
 
+        // Kata kunci khusus: ketik "down" atau "up" untuk menyaring
+        // pelanggan berdasarkan status Netwatch MikroTik.
+        const keyword = searchInput.value.trim().toLowerCase();
+        const netwatchKeyword = (keyword === 'down' || keyword === 'up') ? keyword : null;
+
         const { data, error } = await supabase.rpc('get_all_customers', {
             p_filter: currentFilter,
-            p_search_term: searchInput.value
+            p_search_term: netwatchKeyword ? '' : searchInput.value
         });
 
         if (error) {
@@ -278,6 +283,15 @@ document.addEventListener('DOMContentLoaded', async () => {
             return;
         }
         currentCustomers = data || [];
+        if (netwatchKeyword) {
+            const freshAfter = Date.now() - 3 * 60 * 1000;
+            currentCustomers = currentCustomers.filter(profile => {
+                const updatedAt = profile.netwatch_updated_at
+                    ? new Date(profile.netwatch_updated_at).getTime() : 0;
+                return updatedAt > freshAfter
+                    && profile.netwatch_status === netwatchKeyword;
+            });
+        }
         renderCustomerList();
     }
 
