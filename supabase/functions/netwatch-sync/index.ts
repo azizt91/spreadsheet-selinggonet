@@ -120,9 +120,7 @@ async function sendFcm(supabase: any, transitions: Transition[]): Promise<number
   let sent = 0
   for (const t of transitions) {
     const title = t.status === 'down' ? '🔴 Pelanggan Down' : '🟢 Pelanggan Up Lagi'
-    const bodyText = t.status === 'down'
-      ? `${t.name} (${t.ip}) tidak terhubung sejak ${t.sinceText}`
-      : `${t.name} (${t.ip}) sudah terhubung lagi sejak ${t.sinceText}`
+    const bodyText = `${t.name} • ${t.ip} • sejak ${t.sinceText}`
     for (const row of tokens) {
       const res = await fetch(
         `https://fcm.googleapis.com/v1/projects/${sa.project_id}/messages:send`,
@@ -280,7 +278,7 @@ serve(async (req) => {
           timeZone: 'Asia/Jakarta',
           hour: '2-digit',
           minute: '2-digit',
-        }) + ' WIB',
+        }),
       })
       await supabase
         .from('profiles')
