@@ -17,8 +17,10 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2"
 //  - Hanya kolom netwatch_* yang ditulis, hanya untuk IP yang
 //    cocok dengan profiles.ip_static_pppoe pelanggan (role USER).
 //
-// Anti-spam: notif per pelanggan paling cepat 10 menit sekali,
-// supaya modem yang naik-turun (flapping) tidak membanjiri HP admin.
+// Anti-spam: notif per pelanggan paling cepat 10 menit sekali.
+// Debounce: status baru harus bertahan 3 menit berturut-turut
+// sebelum dinotifkan, supaya modem yang flapping sesaat (ping
+// hilang semenit lalu nyala lagi) tidak membanjiri HP admin.
 // Status pertama yang pernah tercatat tidak dinotifkan.
 //
 // Body: { "items": [ { "ip": "10.10.10.16", "status": "up",
@@ -27,6 +29,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2"
 // Balasan: { ok, updated, skipped, notified }
 
 const NOTIFY_COOLDOWN_MS = 10 * 60 * 1000
+const DEBOUNCE_MS = 3 * 60 * 1000
 
 function jsonResponse(data: unknown, status: number) {
   return new Response(JSON.stringify(data), {
@@ -204,7 +207,7 @@ serve(async (req) => {
     // Baca status lama dulu untuk mendeteksi perubahan down/up.
     const { data: existing } = await supabase
       .from('profiles')
-      .select('id, full_name, netwatch_status, netwatch_notified_at')
+      .select('id, full_name, netwatch_status, netwatch_notified_status, netwatch_notified_at, netwatch_pending_status, netwatch_pending_since')
       .eq('ip_static_pppoe', ip)
       .eq('role', 'USER')
 
@@ -227,7 +230,41 @@ serve(async (req) => {
 
     for (const profile of existing || []) {
       const old = profile.netwatch_status as string | null
-      if (!old || old === status) continue
+      // Status terkonfirmasi terakhir yang sudah dinotifkan/dianggap
+      // stabil. Belum pernah ada -> pakai status lama, tanpa notif.
+      const confirmed = (profile.netwatch_notified_status as string | null) || old
+      if (!confirmed) continue
+      if (status === confirmed) {
+        // Kembali ke status stabil: batalkan calon perubahan.
+        if (profile.netwatch_pending_status) {
+          await supabase
+            .from('profiles')
+            .update({
+              netwatch_notified_status: confirmed,
+              netwatch_pending_status: null,
+              netwatch_pending_since: null,
+            })
+            .eq('id', profile.id)
+        }
+        continue
+      }
+      // Calon status baru: tunggu bertahan DEBOUNCE_MS dulu.
+      const pendingSince = profile.netwatch_pending_status === status &&
+          profile.netwatch_pending_since
+        ? new Date(profile.netwatch_pending_since).getTime()
+        : null
+      if (pendingSince === null) {
+        await supabase
+          .from('profiles')
+          .update({
+            netwatch_notified_status: confirmed,
+            netwatch_pending_status: status,
+            netwatch_pending_since: nowIso,
+          })
+          .eq('id', profile.id)
+        continue
+      }
+      if (now.getTime() - pendingSince < DEBOUNCE_MS) continue
       const lastNotified = profile.netwatch_notified_at
         ? new Date(profile.netwatch_notified_at).getTime()
         : 0
@@ -242,6 +279,8 @@ serve(async (req) => {
         .update({
           netwatch_notified_status: status,
           netwatch_notified_at: nowIso,
+          netwatch_pending_status: null,
+          netwatch_pending_since: null,
         })
         .eq('id', profile.id)
     }
