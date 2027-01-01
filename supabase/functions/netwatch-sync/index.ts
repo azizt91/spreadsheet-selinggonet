@@ -97,7 +97,7 @@ async function fcmAccessToken(sa: {
   return data.access_token as string
 }
 
-type Transition = { name: string; ip: string; status: 'up' | 'down' }
+type Transition = { name: string; ip: string; status: 'up' | 'down'; sinceText: string }
 
 // deno-lint-ignore no-explicit-any
 async function sendFcm(supabase: any, transitions: Transition[]): Promise<number> {
@@ -121,8 +121,8 @@ async function sendFcm(supabase: any, transitions: Transition[]): Promise<number
   for (const t of transitions) {
     const title = t.status === 'down' ? '🔴 Pelanggan Down' : '🟢 Pelanggan Up Lagi'
     const bodyText = t.status === 'down'
-      ? `${t.name} (${t.ip}) tidak terhubung`
-      : `${t.name} (${t.ip}) sudah terhubung lagi`
+      ? `${t.name} (${t.ip}) tidak terhubung sejak ${t.sinceText}`
+      : `${t.name} (${t.ip}) sudah terhubung lagi sejak ${t.sinceText}`
     for (const row of tokens) {
       const res = await fetch(
         `https://fcm.googleapis.com/v1/projects/${sa.project_id}/messages:send`,
@@ -273,6 +273,14 @@ serve(async (req) => {
         name: profile.full_name || ip,
         ip,
         status,
+        // Jam pertama kali status baru terdeteksi (awal debounce),
+        // ditampilkan WIB supaya admin tahu kejadian sebenarnya
+        // walau notifnya terkirim 3 menit kemudian.
+        sinceText: new Date(pendingSince).toLocaleTimeString('id-ID', {
+          timeZone: 'Asia/Jakarta',
+          hour: '2-digit',
+          minute: '2-digit',
+        }) + ' WIB',
       })
       await supabase
         .from('profiles')
